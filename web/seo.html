@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESC}}">
+<meta name="keywords" content="{{KEYWORDS}}">
+<link rel="canonical" href="{{URL}}">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="theme-color" content="#0B7BE8">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Clip Cut by Sevorse">
+<meta property="og:url" content="{{URL}}">
+<meta property="og:title" content="{{TITLE}}">
+<meta property="og:description" content="{{DESC}}">
+<meta property="og:image" content="{{SITE}}/brand/logo-email.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{TITLE}}">
+<meta name="twitter:description" content="{{DESC}}">
+<link rel="icon" type="image/svg+xml" href="/brand/favicon.svg?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+{{JSON_LD}}
+<style>
+:root{
+  --brand:#0B7BE8;--brand-hi:#2490F5;--ink:#0D1117;--soft:#EAF4FF;--line-b:#C8E2FC;--deep:#0758B0;
+  --muted:#EEF5FC;--line:#E2ECF6;--line-2:#CFE0F0;--text:#0F172A;--dim:#475569;--faint:#64748B;--good:#0F8A57;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:#F6FAFF;
+  color:var(--text);
+  font:15.5px/1.6 "Plus Jakarta Sans","Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+a{color:inherit}
+h1,h2,h3,p{margin:0}
+svg{width:18px;height:18px;flex:none;fill:currentColor}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* Floating Rounded-Box Frosted Navbar */
+header.nav{
+  position:fixed;
+  top:16px;
+  left:50%;
+  transform:translateX(-50%);
+  width:min(860px, calc(100% - 28px));
+  z-index:40;
+  border-radius:16px;
+  background:rgba(255,255,255,.24);
+  backdrop-filter:blur(22px) saturate(180%);
+  -webkit-backdrop-filter:blur(22px) saturate(180%);
+  border:1px solid rgba(255,255,255,.40);
+  box-shadow:0 10px 32px rgba(8,52,108,.16);
+  transition:background-color .2s ease,border-color .2s ease;
+}
+header.nav.stuck{background:rgba(13,17,23,.84);border-color:rgba(255,255,255,.16)}
+header.nav .bar-in{display:flex;align-items:center;gap:16px;height:54px;padding:0 10px 0 18px}
+header.nav img{height:30px;display:block}
+header.nav nav{display:flex;gap:4px;flex:1;justify-content:center}
+header.nav nav a{color:rgba(255,255,255,.94);text-decoration:none;font-size:14px;font-weight:500;padding:7px 13px;border-radius:10px;transition:background-color .15s ease}
+header.nav nav a:hover{background:rgba(255,255,255,.16)}
+.nav-cta{
+  display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 16px;border-radius:10px;
+  background:#FFFFFF;color:#0D1117;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;
+  transition:background-color .15s ease;
+}
+.nav-cta:hover{background:#EAF4FF}
+
+/* Sky Hero */
+.hero{
+  background:
+    linear-gradient(180deg, rgba(8,108,214,.48) 0%, rgba(45,152,240,.22) 66%, #F6FAFF 100%),
+    url('/brand/sky-bg.jpg') center top / cover no-repeat;
+  padding:122px 0 64px;
+  text-align:center;
+}
+.badge{
+  display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:11px;
+  background:rgba(255,255,255,.22);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,.40);color:#FFFFFF;font-size:13.5px;font-weight:600;margin-bottom:20px;
+}
+.hero h1{
+  font-size:clamp(34px,5.2vw,60px);line-height:1.06;letter-spacing:-.04em;font-weight:700;color:#FFFFFF;
+  max-width:860px;margin:0 auto;text-shadow:0 4px 26px rgba(7,52,108,.24);
+}
+.lede{
+  color:rgba(255,255,255,.94);font-size:17px;max-width:640px;margin:16px auto 28px;
+  text-shadow:0 1px 14px rgba(7,52,108,.22);
+}
+.composer-box{
+  max-width:720px;margin:0 auto;background:rgba(255,255,255,.96);backdrop-filter:blur(22px);
+  border:1.5px solid #FFFFFF;border-radius:18px;padding:8px;
+  box-shadow:0 20px 50px rgba(9,54,108,.18);
+}
+.composer-box form{display:flex;gap:8px;align-items:center}
+.composer-box input{
+  flex:1;min-width:0;height:48px;border:0;outline:0;background:transparent;padding:0 14px;
+  font:inherit;font-size:15.5px;color:#0F172A;
+}
+.composer-box input::placeholder{color:#64748B}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 20px;
+  border-radius:11px;border:1px solid rgba(15,23,42,.13);background:#FFFFFF;color:#0D1117;
+  font:inherit;font-size:15px;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap;
+  transition:background-color .15s ease,transform .12s ease;
+}
+.btn.primary{background:#111318;border-color:#111318;color:#FFFFFF;box-shadow:0 6px 16px rgba(13,17,23,.20)}
+.btn.primary:hover{background:#232934}
+.hero-sub{display:flex;justify-content:center;gap:14px 22px;flex-wrap:wrap;margin-top:16px;font-size:13.5px;font-weight:500;color:rgba(255,255,255,.94);text-shadow:0 1px 10px rgba(7,52,108,.24)}
+
+/* Content Sections */
+section{padding:52px 0}
+.sec-title{font-size:clamp(24px,3vw,34px);font-weight:700;letter-spacing:-.03em;color:var(--ink);margin-bottom:10px}
+.sec-sub{color:var(--dim);font-size:16px;max-width:620px;margin-bottom:28px}
+.steps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.step-card,.feat-card{
+  background:rgba(255,255,255,.92);border:1px solid rgba(255,255,255,.96);border-radius:18px;
+  padding:22px 24px;box-shadow:0 10px 28px rgba(10,56,112,.07);
+}
+.step-num{
+  display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;
+  background:#EAF4FF;color:#0758B0;font-size:13px;font-weight:700;margin-bottom:12px;
+}
+.step-card h3,.feat-card h3{font-size:17px;font-weight:700;letter-spacing:-.02em;color:var(--ink);margin-bottom:8px}
+.step-card p,.feat-card p{font-size:14.5px;color:var(--dim)}
+.feats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+
+/* Comparison Box */
+.cmp-box{
+  background:#0D1117;color:#F1F5F9;border-radius:20px;padding:30px 32px;
+  display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:center;
+}
+.cmp-box h2{color:#FFFFFF;font-size:clamp(22px,2.8vw,30px);letter-spacing:-.03em;margin-bottom:10px}
+.cmp-box p{color:#94A3B8;font-size:15px}
+.cmp-list{display:grid;gap:10px}
+.cmp-item{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;border-radius:12px;background:rgba(255,255,255,.06);font-size:14px}
+.cmp-item b{color:#38A8FF}
+
+/* FAQ */
+.faq-wrap{display:grid;gap:10px;max-width:860px}
+details{
+  background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:14px;padding:16px 20px;
+  box-shadow:0 4px 16px rgba(10,56,112,.05);
+}
+summary{cursor:pointer;font-weight:600;font-size:16px;color:var(--ink);list-style:none;display:flex;justify-content:space-between;gap:14px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--faint);font-size:22px;line-height:1}
+details[open] summary::after{content:"−"}
+details p{margin-top:10px;color:var(--dim);font-size:15px}
+
+/* Related Tools */
+.rel-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.rel-link{
+  display:inline-flex;align-items:center;height:38px;padding:0 15px;border-radius:10px;
+  background:#FFFFFF;border:1px solid var(--line-2);color:var(--text);font-size:14px;font-weight:600;
+  text-decoration:none;transition:background-color .15s ease,border-color .15s ease;
+}
+.rel-link:hover{background:#EAF4FF;border-color:#0B7BE8}
+.rel-link.active{background:#111318;border-color:#111318;color:#FFFFFF}
+
+/* Footer */
+footer.site{background:#0D1117;color:#94A3B8;padding:48px 0 28px;font-size:14px;margin-top:32px}
+footer.site .fwrap{max-width:1120px;margin:0 auto;padding:0 24px}
+footer.site .fgrid{display:grid;grid-template-columns:1.3fr repeat(3,1fr);gap:28px}
+footer.site .fbrand img{height:30px;display:block;margin-bottom:12px}
+footer.site .fbrand p{max-width:290px;line-height:1.6;margin-bottom:16px}
+footer.site h4{font-size:13px;font-weight:600;color:#FFFFFF;margin:4px 0 12px}
+footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:9px}
+footer.site ul a{color:#94A3B8;text-decoration:none}
+footer.site ul a:hover{color:#38A8FF}
+footer.site .fbottom{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:36px;padding-top:18px;border-top:1px solid rgba(255,255,255,.08);font-size:13px}
+
+@media (max-width:860px){
+  header.nav nav{display:none}
+  .steps-grid,.feats-grid,.cmp-box{grid-template-columns:1fr}
+  footer.site .fgrid{grid-template-columns:1fr 1fr}
+  footer.site .fbrand{grid-column:1/-1}
+}
+@media (max-width:560px){
+  .composer-box form{flex-direction:column;align-items:stretch}
+  .hero{padding:98px 0 44px}
+}
+
+/* Hide all visible scrollbars site-wide while keeping scrolling functional */
+*,html,body{scrollbar-width:none!important;-ms-overflow-style:none!important}
+*::-webkit-scrollbar,html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+</style>
+</head>
+<body>
+<header class="nav" id="nav"><div class="bar-in">
+  <a href="/" aria-label="Clip Cut home"><img src="/brand/logo-light.svg?v=2" alt="Clip Cut"></a>
+  <nav aria-label="Main">
+    <a href="#how">How it works</a>
+    <a href="#features">Features</a>
+    <a href="#faq">FAQ</a>
+    <a href="#tools">Free tools</a>
+  </nav>
+  <a class="nav-cta" href="/signup" id="navCta">Open Clip Cut</a>
+</div></header>
+
+<main>
+<div class="hero"><div class="wrap">
+  <div class="badge">{{BADGE}}</div>
+  <h1>{{H1}}</h1>
+  <p class="lede">{{LEDE}}</p>
+  <div class="composer-box"><form id="seoForm">
+    <input id="seoLink" type="url" inputmode="url" placeholder="{{PLACEHOLDER}}" autocomplete="off" aria-label="Video link">
+    <button class="btn primary" type="submit">{{CTA}}</button>
+  </form></div>
+  <div class="hero-sub">
+    <span>✓ 100% Free ($0)</span>
+    <span>✓ Zero Watermark</span>
+    <span>✓ 1080×1920 Vertical 9:16</span>
+    <span>✓ Word-by-Word Captions</span>
+  </div>
+</div></div>
+
+<section id="how"><div class="wrap">
+  <h2 class="sec-title">How it works in 3 simple steps</h2>
+  <p class="sec-sub">No editing timeline, no complicated setup — paste a link or upload your MP4 and download finished vertical clips.</p>
+  <div class="steps-grid">{{STEPS}}</div>
+</div></section>
+
+<section id="features"><div class="wrap">
+  <h2 class="sec-title">Everything you need for viral vertical clips</h2>
+  <p class="sec-sub">Built by Sevorse as a genuinely free AI clipping tool for creators, streamers, podcasters, and clippers.</p>
+  <div class="feats-grid">{{FEATURES}}</div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="cmp-box">
+    <div>
+      <h2>Why creators switch to Clip Cut by Sevorse</h2>
+      <p>Keep full control over your clips, captions, and layouts without paying monthly subscriptions or exporting watermarked videos.</p>
+      <div style="margin-top:20px"><a class="btn" href="/signup" id="midCta">Start clipping for free →</a></div>
+    </div>
+    <div class="cmp-list">
+      <div class="cmp-item"><span>Monthly subscription</span><b>$0 Free</b></div>
+      <div class="cmp-item"><span>Export watermark</span><b>None (Clean MP4)</b></div>
+      <div class="cmp-item"><span>Output quality</span><b>1080×1920 (9:16)</b></div>
+      <div class="cmp-item"><span>Animated captions</span><b>Bounce · Hype · Clean</b></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <h2 class="sec-title">Frequently asked questions</h2>
+  <p class="sec-sub">Quick answers about using Clip Cut by Sevorse.</p>
+  <div class="faq-wrap">{{FAQS}}</div>
+</div></section>
+
+<section id="tools"><div class="wrap">
+  <h2 class="sec-title">More free AI clipping tools by Sevorse</h2>
+  <p class="sec-sub">Pick the workflow built for your content format.</p>
+  <div class="rel-row">{{RELATED}}</div>
+</div></section>
+</main>
+
+<footer class="site"><div class="fwrap">
+  <div class="fgrid">
+    <div class="fbrand">
+      <a href="/" aria-label="Clip Cut home"><img src="/brand/logo-light.svg?v=2" alt="Clip Cut"></a>
+      <p>Free AI video clipper for YouTube, Twitch, Kick, and podcasts. Captioned 9:16 vertical clips with zero watermark.</p>
+    </div>
+    <div><h4>Free Tools</h4><ul>
+      <li><a href="/free-ai-video-clipper">Free AI Video Clipper</a></li>
+      <li><a href="/free-youtube-clip-maker">YouTube Clip Maker</a></li>
+      <li><a href="/free-twitch-clip-maker">Twitch Clip Maker</a></li>
+      <li><a href="/free-kick-clip-maker">Kick Clip Maker</a></li>
+      <li><a href="/free-podcast-clip-maker">Podcast Clip Maker</a></li>
+      <li><a href="/free-video-caption-generator">AI Caption Generator</a></li>
+    </ul></div>
+    <div><h4>Get Started</h4><ul>
+      <li><a href="/">Home</a></li>
+      <li><a href="/signup">Create Free Account</a></li>
+      <li><a href="/login">Sign In</a></li>
+      <li><a href="/llms.txt">AI / LLMs Info</a></li>
+    </ul></div>
+    <div><h4>Legal</h4><ul>
+      <li><a href="/terms">Terms of Service</a></li>
+      <li><a href="/privacy">Privacy Policy</a></li>
+      <li><a href="/acceptable-use">Acceptable Use</a></li>
+      <li><a href="/data-deletion">Data Deletion</a></li>
+    </ul></div>
+  </div>
+  <div class="fbottom">
+    <span>© <span class="fy"></span> Clip Cut by <a href="https://www.sevorse.com" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">Sevorse</a></span>
+    <span>Free AI clipping tool — zero watermark.</span>
+  </div>
+</div></footer>
+
+<script>
+document.querySelectorAll(".fy").forEach(e => e.textContent = new Date().getFullYear());
+try { const u = new URLSearchParams(location.search); sessionStorage.setItem("clipcut_src", u.get("utm_source") || u.get("ref") || location.pathname); } catch {}
+const nav = document.getElementById("nav");
+addEventListener("scroll", () => nav.classList.toggle("stuck", scrollY > 12), {passive:true});
+let signedIn = false;
+fetch("/api/auth/me").then(r => r.json()).then(d => {
+  if (!d.user) return;
+  signedIn = true;
+  document.getElementById("navCta").href = "/app";
+  document.getElementById("midCta").href = "/app";
+}).catch(() => {});
+document.getElementById("seoForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const v = document.getElementById("seoLink").value.trim();
+  try { if (v) sessionStorage.setItem("peakcut_link", v); } catch {}
+  location.href = signedIn ? "/app" : "/signup";
+});
+</script>
+</body>
+</html>

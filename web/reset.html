@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reset your Clip Cut password</title>
+<meta name="description" content="Reset the password for your Clip Cut account.">
+<link rel="icon" type="image/svg+xml" href="/brand/favicon.svg?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--brand:#0B7BE8;--brand-hi:#2490F5;--ink:#0F172A;--soft:#EAF4FF;--line-b:#C8E2FC;--deep:#0758B0;
+  --frame:#0D1117;--frame-2:#18202C;--frame-text:#F4EEEA;--frame-dim:#64748B;
+  --muted:#F1F6FB;--line:#E4EDF6;--line-2:#D2E0EE;--text:#0F172A;--dim:#526071;--faint:#7C8B9E;--bad:#D3343F;--bad-soft:#FDECEE;
+  --r-lg:16px;--r:12px;--r-sm:8px;color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--text);font:16px/1.55 "Plus Jakarta Sans","Inter","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}
+a{color:inherit}
+svg{width:18px;height:18px;flex:none;fill:currentColor}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:var(--r);border:1px solid var(--line-2);background:#fff;color:var(--text);
+  font:inherit;font-weight:600;font-size:15px;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+.btn:hover{background:var(--muted);border-color:#BFD2E5}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--ink)}
+.btn.primary:hover{background:var(--brand-hi);border-color:var(--brand-hi)}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}.btn.dark:hover{background:#1E293B;border-color:#1E293B}
+.btn.sm{height:38px;padding:0 14px;font-size:14px}
+.btn.lg{height:52px;padding:0 26px;font-size:16px}
+.btn:disabled{opacity:.5;cursor:default}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);background:var(--frame)}
+.side{color:var(--frame-text);padding:40px 48px;display:flex;flex-direction:column;justify-content:space-between;min-height:100vh}
+.side img{height:38px}
+.side h1{font-size:clamp(30px,3.2vw,42px);line-height:1.1;letter-spacing:-.03em;font-weight:700;color:#fff;max-width:440px}
+.side h1 em{font-style:normal;color:var(--brand)}
+.side ul{list-style:none;padding:0;margin:28px 0 0;display:flex;flex-direction:column;gap:14px;color:var(--frame-dim);font-size:16px}
+.side li{display:flex;gap:12px;align-items:flex-start}.side li svg{color:var(--brand);margin-top:3px}
+.side small{color:var(--frame-dim);font-size:13px}
+.main{background:#fff;margin:8px 8px 8px 0;border-radius:var(--r-lg);display:grid;place-items:center;padding:32px 20px}
+.card{width:100%;max-width:400px}
+.card h2{font-size:28px;font-weight:700;letter-spacing:-.03em;color:var(--ink)}
+.card>p{color:var(--dim);margin:8px 0 26px}
+form{display:flex;flex-direction:column;gap:16px}
+label{display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:600;color:var(--dim)}
+input{height:46px;padding:0 14px;border-radius:var(--r-sm);border:1px solid var(--line-2);background:#fff;font:inherit;color:var(--text);outline:none;transition:border-color .15s ease,background-color .15s ease}
+input:hover{border-color:#BFD2E5}input:focus{border-color:var(--brand);background:#fff}
+input:focus-visible{outline:none}
+input::placeholder{color:var(--faint)}
+.btn{width:100%;height:48px}
+.or{display:flex;align-items:center;gap:14px;color:var(--faint);font-size:13px;margin:20px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.err{display:none;background:var(--bad-soft);color:var(--bad);padding:11px 14px;border-radius:var(--r);font-size:14px;font-weight:500}
+.err.on{display:block}
+.swap{margin-top:22px;text-align:center;color:var(--dim);font-size:15px}
+.swap a{color:var(--deep);font-weight:600;text-decoration:none}.swap a:hover{text-decoration:underline}
+.hint{font-size:13px;color:var(--faint);font-weight:400}
+.pwrow{display:flex;justify-content:space-between;align-items:baseline}
+.pwrow a{font-size:13px;font-weight:600;color:var(--deep);text-decoration:none}.pwrow a:hover{text-decoration:underline}
+.legal{margin-top:14px;font-size:12px;color:var(--faint);text-align:center;line-height:1.5}
+.legal a{color:var(--dim)}
+.g{width:20px;height:20px}
+.mobile-logo{display:none}
+@media (max-width:860px){body{grid-template-columns:1fr;background:#fff}.side{display:none}.main{margin:0;border-radius:0;min-height:100vh;align-content:center}.mobile-logo{display:block;height:34px;margin-bottom:28px}}
+
+
+/* CLIP CUT BY SEVORSE — SKY GLASS AUTH (ROUNDED BOXES) */
+:root{
+  --brand:#0B7BE8;--brand-hi:#2490F5;--ink:#0D1117;--soft:#EAF4FF;--line-b:#C8E2FC;--deep:#0758B0;
+  --muted:#F1F6FB;--line:#E2ECF6;--line-2:#CFE0F0;--text:#0F172A;--dim:#475569;--faint:#7C8B9E;
+  --r-lg:20px;--r:14px;--r-sm:11px;
+}
+body{
+  font:15.5px/1.55 "Plus Jakarta Sans","Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  background:
+    linear-gradient(145deg, rgba(9,106,212,.52) 0%, rgba(46,154,242,.26) 55%, rgba(212,236,255,.42) 100%),
+    url('/brand/sky-bg.jpg') center center / cover no-repeat fixed;
+  background-color:#268BE8;
+}
+.side{color:#FFFFFF}
+.side h1{font-weight:600;letter-spacing:-.04em;text-shadow:0 3px 22px rgba(7,52,108,.28)}
+.side h1 em{color:#D4EEFF}
+.side ul{color:rgba(255,255,255,.92)}
+.side li svg{color:#FFFFFF}
+.side small{color:rgba(255,255,255,.86);font-weight:500}
+.main{
+  background:rgba(255,255,255,.88);
+  backdrop-filter:blur(28px) saturate(175%);
+  -webkit-backdrop-filter:blur(28px) saturate(175%);
+  border:1px solid rgba(255,255,255,.94);
+  margin:14px 14px 14px 0;
+  border-radius:20px;
+  box-shadow:0 20px 50px rgba(9,54,108,.18);
+}
+input{border-radius:11px;border:1px solid rgba(15,23,42,.14);background:rgba(255,255,255,.95)}
+input:focus{border-color:#0B7BE8;box-shadow:0 0 0 3px rgba(11,123,232,.14)}
+.btn{border-radius:11px}
+.btn.primary{background:#111318;border-color:#111318;color:#FFFFFF;box-shadow:0 6px 16px rgba(13,17,23,.18)}
+.btn.primary:hover{background:#232934;border-color:#232934}
+@media (max-width:860px){
+  body{background:linear-gradient(180deg, rgba(10,116,218,.40), rgba(226,242,255,.45)), url('/brand/sky-bg.jpg') center/cover fixed}
+  .main{margin:16px;border-radius:20px;min-height:calc(100vh - 32px)}
+}
+
+/* Hide all visible scrollbars site-wide while keeping scrolling functional */
+*,html,body{scrollbar-width:none!important;-ms-overflow-style:none!important}
+*::-webkit-scrollbar,html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+main{scrollbar-gutter:auto!important}
+</style>
+</head>
+<body>
+<aside class="side">
+  <a href="/" aria-label="Clip Cut home"><img src="/brand/logo-light.svg?v=2" alt="Clip Cut"></a>
+  <div>
+    <h1>Clips from every stream, <em>without watching all of it.</em></h1>
+    <ul>
+      <li><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg><span>Records live streams and clips them as they happen</span></li>
+      <li><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg><span>Vertical shorts with word-by-word captions and a hook</span></li>
+      <li><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg><span>Free and open source: runs on your own AI key</span></li>
+    </ul>
+  </div>
+  <small>© <span id="year"></span> Clip Cut by <a href="https://www.sevorse.com" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">Sevorse</a> · <a href="/privacy" style="color:inherit">Privacy</a> · <a href="/terms" style="color:inherit">Terms</a></small>
+</aside>
+<main class="main"><div class="card">
+  <a href="/"><img class="mobile-logo" src="/brand/logo.svg?v=2" alt="Clip Cut"></a>
+  <h2 id="h">Reset your password</h2><p id="p">Enter the email you signed up with and we'll send you a link to choose a new password.</p>
+  <form id="ask" novalidate>
+    <div class="err" id="err" role="alert"></div>
+    <label>Email<input id="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+    <button class="btn primary" id="go1">Send reset link</button>
+  </form>
+  <div id="sent" hidden><div class="okbox">If there's an account for that email, a reset link is on its way. It works for one hour. Check your spam folder if you don't see it.</div></div>
+  <form id="set" novalidate hidden>
+    <div class="err" id="err2" role="alert"></div>
+    <label>New password<input id="pw" type="password" autocomplete="new-password" required minlength="8"><span class="hint">At least 8 characters.</span></label>
+    <label>Type it again<input id="pw2" type="password" autocomplete="new-password" required minlength="8"></label>
+    <button class="btn primary" id="go2">Save new password</button>
+  </form>
+  <p class="swap"><a href="/login">Back to sign in</a></p>
+</div></main>
+<style>.okbox{background:#E9F6EE;color:#1F7A4D;padding:14px 16px;border-radius:var(--r);font-size:15px;line-height:1.5}</style>
+<script>
+document.getElementById("year").textContent = new Date().getFullYear();
+const q = new URLSearchParams(location.search), token = q.get("t");
+const $ = id => document.getElementById(id);
+const fail = (box, m) => { $(box).textContent = m; $(box).classList.add("on"); };
+if (token) {
+  $("ask").hidden = true; $("set").hidden = false;
+  $("h").textContent = "Choose a new password"; $("p").textContent = "You'll be signed in, and signed out everywhere else.";
+}
+$("ask").addEventListener("submit", async e => {
+  e.preventDefault(); $("err").classList.remove("on");
+  const email = $("email").value.trim(); if (!email) return fail("err", "Enter your email.");
+  $("go1").disabled = true;
+  try {
+    const r = await fetch("/api/auth/forgot", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({email})});
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(typeof d.detail === "string" ? d.detail : "Something went wrong. Try again.");
+    $("ask").hidden = true; $("sent").hidden = false;
+  } catch (err) { fail("err", err.message); $("go1").disabled = false; }
+});
+$("set").addEventListener("submit", async e => {
+  e.preventDefault(); $("err2").classList.remove("on");
+  const a = $("pw").value, b = $("pw2").value;
+  if (a.length < 8) return fail("err2", "Use at least 8 characters.");
+  if (a !== b) return fail("err2", "The two passwords don't match.");
+  $("go2").disabled = true;
+  try {
+    const r = await fetch("/api/auth/reset", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({token, password:a})});
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(typeof d.detail === "string" ? d.detail : "Something went wrong. Try again.");
+    location.href = "/app";
+  } catch (err) { fail("err2", err.message); $("go2").disabled = false; }
+});
+</script>
+</body>
+</html>
