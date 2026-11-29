@@ -105,6 +105,7 @@ input:focus{border-color:#0B7BE8;box-shadow:0 0 0 3px rgba(11,123,232,.14)}
   body{background:linear-gradient(180deg, rgba(10,116,218,.40), rgba(226,242,255,.45)), url('/brand/sky-bg.jpg') center/cover fixed}
   .main{margin:16px;border-radius:20px;min-height:calc(100vh - 32px)}
 }
+@supports (-webkit-touch-callout:none){body{background-attachment:scroll!important}}
 
 /* Hide all visible scrollbars site-wide while keeping scrolling functional */
 *,html,body{scrollbar-width:none!important;-ms-overflow-style:none!important}

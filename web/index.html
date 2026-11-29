@@ -2569,7 +2569,7 @@ dialog, .pop{
 .hl, .dz-sec, .sty-page{padding:20px 22px}
 .dz-bar{padding:14px 16px;margin-bottom:20px}
 dialog{background:rgba(255,255,255,.97);border-radius:20px}
-dialog::backdrop{background:rgba(10,32,64,.38);backdrop-filter:blur(8px)}
+dialog::backdrop{background:rgba(10,32,64,.38);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .pop{background:rgba(255,255,255,.96);border-radius:16px}
 .clip, .jclip, .hl-card, .hc-card, .ob, .appcard, .chan, .lp, .chprev, .fc-card{
   border-radius:14px;
@@ -2644,10 +2644,12 @@ input:focus,select:focus,textarea:focus{
   border-radius:14px;
   background:rgba(255,255,255,.90);
   backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
   border:1px solid rgba(255,255,255,.94);
   color:#0F172A;
   box-shadow:0 8px 24px rgba(10,56,112,.10);
 }
+@supports (-webkit-touch-callout:none){body{background-attachment:scroll!important}}
 .vb b{color:#0758B0}
 .app-foot{
   max-width:1280px;
@@ -3151,7 +3153,17 @@ function openAcct() {
 document.addEventListener("click", e => { if (!e.target.closest(".pop, [data-act=bell], [data-act=acctmenu]")) closePops(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") closePops(); });
 /* new notifications pop up as a small card with a soft chime */
-let lastNotice = Number(localStorage.getItem("lastNotice") || 0), chimeCtx = null;
+let lastNotice = 0, chimeCtx = null;
+try { lastNotice = Number(localStorage.getItem("lastNotice") || 0); } catch {}
+async function copySafe(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch {}
+  try {
+    const a = document.createElement("textarea");
+    a.value = t; a.setAttribute("readonly", ""); a.style.cssText = "position:fixed;opacity:0";
+    document.body.appendChild(a); a.select();
+    const ok = document.execCommand("copy"); a.remove(); return ok;
+  } catch { return false; }
+}
 function chime() {
   try {
     chimeCtx = chimeCtx || new (window.AudioContext || window.webkitAudioContext)();
@@ -3183,10 +3195,10 @@ async function checkNew(first) {
   try {
     const d = await api("/api/notifications");
     const top = d.items.reduce((m, n) => Math.max(m, n.id), 0);
-    if (first && !lastNotice) { lastNotice = top; localStorage.setItem("lastNotice", top); return; }   // don't replay old ones
+    if (first && !lastNotice) { lastNotice = top; try { localStorage.setItem("lastNotice", top); } catch {} return; }   // don't replay old ones
     const fresh = d.items.filter(n => n.id > lastNotice && !n.read).reverse().slice(-3);
     if (fresh.length) { fresh.forEach(noticeToast); chime(); }
-    lastNotice = Math.max(lastNotice, top); localStorage.setItem("lastNotice", lastNotice);
+    lastNotice = Math.max(lastNotice, top); try { localStorage.setItem("lastNotice", lastNotice); } catch {}
   } catch {}
 }
 /* feedback goes to the maker's Instagram. A problem's message is copied first, so it can be pasted there. */
@@ -3994,7 +4006,7 @@ function go(v, tab, fromHistory) {
   if (v === "campaigns") S.cpv = tab && tab !== "clips" ? tab : S.cpv && !fromHistory ? S.cpv : "find";
   if (v === "discover") S.dzv = tab === "mine" ? "mine" : "find";
   if (!fromHistory) remember(v, v.startsWith("c:") ? S.ctab : v === "settings" ? S.stab : v === "campaigns" ? S.cpv : v === "discover" ? S.dzv : v === "styles" ? S.styv : null);
-  localStorage.setItem("view", v);
+  try { localStorage.setItem("view", v); } catch {}
   $("#app").classList.remove("open");
   const view = $("#view");
   if (window._gaStop) { window._gaStop(); window._gaStop = null; }
@@ -6862,7 +6874,7 @@ document.addEventListener("click", async e => {
       const foot = S.creators.find(x => x.id === jobOf(d.j).creator)?.post_footer;
       // A description the person wrote is copied as written; otherwise only the tags it does not already end with are added.
       const tags = saved.fixed_description ? "" : (c.hashtags || []).filter(h => !(c.description || "").includes("#" + h)).map(h => "#" + h).join(" ");
-      await navigator.clipboard.writeText([c.title, c.description, tags, foot].filter(Boolean).join("\n\n")); return toast("Post text copied", "ok");
+      const ok = await copySafe([c.title, c.description, tags, foot].filter(Boolean).join("\n\n")); return toast(ok ? "Post text copied" : "Copy failed", ok ? "ok" : "bad");
     }
     if (a === "logout") { await api("/api/auth/logout", {method:"POST"}); location.href = "/"; return; }
     if (a === "pwsave") {
@@ -7114,7 +7126,7 @@ document.addEventListener("click", async e => {
     }
     if (a === "storcancel") { await send("/api/storage", {cancel: true}, "PUT"); toast("Kept the current folder", "ok"); return drawSettings(); }
     if (a === "appsetup") { S.setupOpen = d.p && S.setupOpen !== d.p ? d.p : ""; return drawSettings(); }
-    if (a === "copytext") { await navigator.clipboard.writeText(d.t); return toast("Copied", "ok"); }
+    if (a === "copytext") { const ok = await copySafe(d.t); return toast(ok ? "Copied" : "Copy failed", ok ? "ok" : "bad"); }
     if (a === "appsave") {
       await send("/api/apps", {platform: d.p, client_id: $("#app_id").value, client_secret: $("#app_secret").value, config_id: $("#app_config")?.value ?? null, open: $("#app_open")?.checked ?? null}, "PUT");
       S.setupOpen = ""; S.status = await api("/api/status"); toast("Saved. People can connect now.", "ok"); return drawSettings();

@@ -95,10 +95,11 @@ header.nav nav a:hover{background:rgba(255,255,255,.16)}
   text-shadow:0 1px 14px rgba(7,52,108,.22);
 }
 .composer-box{
-  max-width:720px;margin:0 auto;background:rgba(255,255,255,.96);backdrop-filter:blur(22px);
+  max-width:720px;margin:0 auto;background:rgba(255,255,255,.96);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
   border:1.5px solid #FFFFFF;border-radius:18px;padding:8px;
   box-shadow:0 20px 50px rgba(9,54,108,.18);
 }
+@supports (-webkit-touch-callout:none){body{background-attachment:scroll!important}}
 .composer-box form{display:flex;gap:8px;align-items:center}
 .composer-box input{
   flex:1;min-width:0;height:48px;border:0;outline:0;background:transparent;padding:0 14px;
