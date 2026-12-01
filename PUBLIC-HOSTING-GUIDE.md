@@ -14,7 +14,7 @@ Host **Clip Cut by Sevorse** publicly on the internet for **$0/month** from your
      - `PEAKCUT_ACCOUNTS=1` (every public user gets their own private login & clips)
      - `PEAKCUT_UPDATE_CHECK=0` (keeps your **Clip Cut by Sevorse** branding intact)
      - `PEAKCUT_KEEP_SOURCE=0` & `PEAKCUT_TIDY=1` (auto-deletes big raw videos after clips render)
-     - `PEAKCUT_MAX_UPLOAD_MB=500`, `PEAKCUT_MAX_VIDEO_HOURS=2`, `PEAKCUT_MAX_USER_GB=2`, `PEAKCUT_MAX_JOBS_PER_USER=2`
+     - `PEAKCUT_MAX_UPLOAD_MB=500`, `PEAKCUT_MAX_VIDEO_HOURS=5`, `PEAKCUT_MAX_USER_GB=2`, `PEAKCUT_MAX_JOBS_PER_USER=2`
    - Opens a free **Cloudflare Quick Tunnel** and prints your live HTTPS link (`https://xxxx.trycloudflare.com`).
 4. Sign up on your own site first, then make yourself Admin in PowerShell:
    ```powershell
