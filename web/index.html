@@ -2697,6 +2697,49 @@ input:focus,select:focus,textarea:focus{
   .sky-pill{height:34px;padding:0 12px;font-size:12.5px}
 }
 
+/* Sky Glass Custom Dropdowns (replaces all native browser <select> popups site-wide) */
+select.cc-native{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;margin:0!important;padding:0!important}
+.cc-dd{position:relative;display:block;width:100%}
+.cc-dd.cc-auto{display:inline-block;width:auto}
+.cc-dd.open{z-index:130}
+.cc-dd-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;height:42px;padding:0 13px;
+  border-radius:11px;border:1px solid rgba(15,23,42,.14);background:rgba(255,255,255,.96);color:var(--text);
+  font:inherit;font-size:13.5px;font-weight:600;text-align:left;cursor:pointer;
+  transition:border-color .15s ease,box-shadow .15s ease,background-color .15s ease;
+}
+.cc-dd-btn:hover{border-color:#BFD2E5;background:#FFFFFF}
+.cc-dd.open .cc-dd-btn,.cc-dd-btn:focus-visible{border-color:#0B7BE8;background:#FFFFFF;box-shadow:0 0 0 3px rgba(11,123,232,.14);outline:none}
+.cc-dd-btn span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cc-dd-btn svg{width:14px;height:14px;flex:none;color:var(--dim);transition:transform .18s ease}
+.cc-dd.open .cc-dd-btn svg{transform:rotate(180deg);color:#0B7BE8}
+.cc-dd-menu{
+  display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:200;min-width:100%;width:max-content;max-width:min(340px,86vw);
+  max-height:260px;overflow-y:auto;padding:6px;background:#FFFFFF;border:1px solid rgba(15,23,42,.13);
+  border-radius:14px;box-shadow:0 16px 42px rgba(10,44,92,.20),0 2px 8px rgba(10,44,92,.08);
+}
+.cc-dd.open .cc-dd-menu{display:block}
+.cc-dd.up .cc-dd-menu{top:auto;bottom:calc(100% + 6px)}
+.cc-dd.right .cc-dd-menu{left:auto;right:0}
+.cc-dd-opt{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:8px 10px;border:0;border-radius:9px;background:transparent;color:var(--text);
+  font:inherit;font-size:13px;font-weight:500;text-align:left;cursor:pointer;
+  transition:background-color .12s ease,color .12s ease;
+}
+.cc-dd-opt span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc-dd-opt:hover,.cc-dd-opt:focus-visible{background:#F1F6FB;outline:none}
+.cc-dd-opt[aria-selected=true]{background:#EAF4FF;color:#0758B0;font-weight:600}
+.cc-dd-opt svg{width:15px;height:15px;flex:none;color:#0B7BE8}
+.dz-tools .cc-dd-btn,.cp-tools .cc-dd-btn{height:40px;border-radius:10px;background:#FFFFFF}
+.sch-filters .cc-dd-btn{height:38px;border-radius:10px;background:#FFFFFF}
+#sched .sch-filters .cc-dd-btn{height:34px}
+#schfs .cc-dd-btn{height:32px;padding:0 10px;font-size:12px;font-weight:500;border-radius:9px;max-width:200px}
+.lang-sel .cc-dd{flex:1;min-width:0}
+.lang-sel .cc-dd-btn{border:0!important;background:transparent!important;height:40px;padding:0;box-shadow:none!important;font-size:14px}
+.lang-sel .cc-dd-menu{left:-36px;min-width:calc(100% + 48px)}
+.card:has(.cc-dd.open),.set-sec:has(.cc-dd.open),.dz-bar:has(.cc-dd.open),.cp-tools:has(.cc-dd.open),.sch-bar:has(.cc-dd.open),.ob:has(.cc-dd.open),label.f:has(.cc-dd.open){position:relative;z-index:95}
+
 /* Hide all visible scrollbars site-wide while keeping scrolling functional */
 *,html,body{scrollbar-width:none!important;-ms-overflow-style:none!important}
 *::-webkit-scrollbar,html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
@@ -5613,11 +5656,6 @@ function aiFormDraw() {
   const keyPh = saved ? "\u2022".repeat(16) + (k.key_hint || "") : "Paste your key";
   const address = pv.id === "custom" || pv.id === "ollama" || pv.id === "lmstudio";
   box.innerHTML = `<div class="card ai-key">
-    <div class="card-head"><div><h2>AI key</h2><p class="sub">Use your own key. <button type="button" class="ai-link" data-act="aifree">Get a key</button></p></div>
-      ${k.ready ? `<span class="pill ok">${ic("check")}Ready</span>` : `<span class="pill warn">Not set up</span>`}</div>
-    <input type="hidden" id="ai_model" value="">
-    <div class="ai-row">
-      <div class="f"><span>Service</span><input type="hidden" id="ai_provider" value="${esc(f.provider)}">${aiDrop("provider", pv.label, k.providers.map(x => [x.id, x.label]), f.provider)}</div>
       ${address ? `<label class="f">Address<input id="ai_base" value="${esc(aiSaved() ? k.base_url || "" : "")}" placeholder="${esc(pv.address || "http://127.0.0.1:1234/v1")}" spellcheck="false"></label>` : `<input id="ai_base" type="hidden" value="">`}
       ${pv.needs_key ? `<div class="f"><span>Key</span><span class="ai-keybox"><input id="ai_key" type="password" autocomplete="off" spellcheck="false" aria-label="Key" class="${saved ? "ai-saved" : ""}" placeholder="${esc(keyPh)}" title="${saved ? "A key is saved. Paste a new one to replace it." : ""}">${saved ? `<button type="button" class="ai-remove" data-act="airemove">Remove</button>` : ""}</span></div>` : `<input id="ai_key" type="hidden" value="">`}
       <div class="f" id="ai_pick"></div>
@@ -7297,6 +7335,93 @@ document.addEventListener("click", async e => {
     }
   } catch (err) { b.disabled = false; toast(err.message, "bad"); }
 });
+
+function ccCloseSelects(except) {
+  $$(".cc-dd.open").forEach(el => {
+    if (el !== except) { el.classList.remove("open", "up", "right"); el.querySelector(".cc-dd-btn")?.setAttribute("aria-expanded", "false"); }
+  });
+}
+function ccSkinOne(sel) {
+  if (sel.dataset.ccSkinned) return sel._ccSync?.();
+  sel.dataset.ccSkinned = "1";
+  sel.classList.add("cc-native");
+  if (sel.parentElement?.classList.contains("lang-sel")) {
+    const tail = sel.nextElementSibling;
+    if (tail && tail.tagName.toLowerCase() === "svg") tail.style.display = "none";
+  }
+  const compact = !!sel.closest(".dz-tools, .cp-tools, .sch-filters, #schfs");
+  const wrap = document.createElement("div");
+  wrap.className = "cc-dd" + (compact ? " cc-auto" : "");
+  const btn = document.createElement("button");
+  btn.type = "button"; btn.className = "cc-dd-btn";
+  btn.setAttribute("aria-haspopup", "listbox"); btn.setAttribute("aria-expanded", "false");
+  if (sel.getAttribute("aria-label")) btn.setAttribute("aria-label", sel.getAttribute("aria-label"));
+  const txt = document.createElement("span");
+  btn.append(txt); btn.insertAdjacentHTML("beforeend", ic("caret"));
+  const menu = document.createElement("div");
+  menu.className = "cc-dd-menu"; menu.setAttribute("role", "listbox");
+  const sync = () => {
+    const cur = sel.options[sel.selectedIndex] || sel.options[0];
+    txt.textContent = cur ? cur.textContent : "";
+    btn.disabled = sel.disabled || !sel.options.length;
+    menu.innerHTML = "";
+    [...sel.options].forEach(o => {
+      const it = document.createElement("button");
+      it.type = "button"; it.className = "cc-dd-opt";
+      it.setAttribute("role", "option"); it.setAttribute("aria-selected", String(o.value === sel.value));
+      const sp = document.createElement("span"); sp.textContent = o.textContent; it.append(sp);
+      if (o.value === sel.value) it.insertAdjacentHTML("beforeend", ic("check"));
+      it.addEventListener("click", e => {
+        e.preventDefault(); e.stopPropagation();
+        const changed = sel.value !== o.value;
+        sel.value = o.value;
+        ccCloseSelects(); sync();
+        if (changed) sel.dispatchEvent(new Event("change", {bubbles: true}));
+        btn.focus();
+      });
+      menu.append(it);
+    });
+  };
+  sel._ccSync = sync;
+  const protoDesc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value");
+  if (protoDesc?.get && protoDesc?.set) {
+    Object.defineProperty(sel, "value", {
+      configurable: true,
+      get() { return protoDesc.get.call(this); },
+      set(v) { protoDesc.set.call(this, v); sync(); }
+    });
+  }
+  btn.addEventListener("click", e => {
+    e.preventDefault(); e.stopPropagation();
+    const opening = !wrap.classList.contains("open");
+    ccCloseSelects(wrap);
+    if (opening) {
+      const r = btn.getBoundingClientRect();
+      wrap.classList.toggle("up", r.bottom + 270 > window.innerHeight && r.top > 270);
+      wrap.classList.toggle("right", r.left + 260 > window.innerWidth && r.right > 260);
+      wrap.classList.add("open"); btn.setAttribute("aria-expanded", "true");
+      menu.querySelector('[aria-selected="true"]')?.scrollIntoView({block: "nearest"});
+    } else { wrap.classList.remove("open", "up", "right"); btn.setAttribute("aria-expanded", "false"); }
+  });
+  wrap.addEventListener("keydown", e => {
+    if (e.key === "Escape") { e.stopPropagation(); ccCloseSelects(); btn.focus(); return; }
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      if (!wrap.classList.contains("open")) { btn.click(); return; }
+      const opts = [...menu.querySelectorAll(".cc-dd-opt")], i = opts.indexOf(document.activeElement);
+      opts[Math.max(0, Math.min(opts.length - 1, i + (e.key === "ArrowDown" ? 1 : -1)))]?.focus();
+    }
+  });
+  sel.addEventListener("change", sync);
+  new MutationObserver(sync).observe(sel, {childList: true, subtree: true, attributes: true, attributeFilter: ["disabled"]});
+  sel.after(wrap); wrap.append(btn, menu); sync();
+}
+function ccSkinAll(root = document) { root.querySelectorAll("select").forEach(ccSkinOne); }
+document.addEventListener("click", e => { if (!e.target.closest?.(".cc-dd")) ccCloseSelects(); });
+new MutationObserver(muts => {
+  for (const m of muts) m.addedNodes.forEach(n => { if (n.nodeType === 1) { if (n.matches("select")) ccSkinOne(n); else n.querySelectorAll?.("select").forEach(ccSkinOne); } });
+}).observe(document.body, {childList: true, subtree: true});
+ccSkinAll();
 
 $("#collapseBtn").innerHTML = ic("sidebar"); $("#menuBtn").innerHTML = ic("menu");
 try { if (localStorage.getItem("mini")) $("#app").classList.add("mini"); } catch {}

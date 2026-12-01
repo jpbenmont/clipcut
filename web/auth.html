@@ -114,6 +114,40 @@ body{
 }
 input,select{border-radius:11px;border:1px solid rgba(15,23,42,.14);background:rgba(255,255,255,.95);height:46px;padding:0 14px;font:inherit;color:var(--text);outline:none;width:100%}
 input:focus,select:focus{border-color:#0B7BE8;box-shadow:0 0 0 3px rgba(11,123,232,.14)}
+.fld{display:flex;flex-direction:column;gap:7px;position:relative}
+.fld>label{font-size:13px;font-weight:600;color:var(--dim)}
+.cc-dd{position:relative;width:100%}
+.cc-dd.open{z-index:120}
+.cc-dd-btn{
+  width:100%;height:46px;padding:0 14px;border-radius:11px;border:1px solid rgba(15,23,42,.14);
+  background:rgba(255,255,255,.95);color:var(--text);font:inherit;font-size:15.5px;font-weight:500;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;cursor:pointer;
+  transition:border-color .15s ease,box-shadow .15s ease,background-color .15s ease;
+}
+.cc-dd-btn:hover{border-color:#BFD2E5;background:#FFFFFF}
+.cc-dd-btn.empty span{color:var(--faint)}
+.cc-dd.open .cc-dd-btn,.cc-dd-btn:focus-visible{border-color:#0B7BE8;background:#FFFFFF;box-shadow:0 0 0 3px rgba(11,123,232,.14);outline:none}
+.cc-dd-btn span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cc-dd-btn svg{width:16px;height:16px;flex:none;color:var(--dim);transition:transform .18s ease}
+.cc-dd.open .cc-dd-btn svg{transform:rotate(180deg);color:#0B7BE8}
+.cc-dd-menu{
+  display:none;position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:200;
+  background:#FFFFFF;border:1px solid rgba(15,23,42,.13);border-radius:14px;padding:6px;
+  max-height:248px;overflow-y:auto;
+  box-shadow:0 18px 44px rgba(10,44,92,.20),0 2px 8px rgba(10,44,92,.08);
+}
+.cc-dd.open .cc-dd-menu{display:block}
+.cc-dd.up .cc-dd-menu{top:auto;bottom:calc(100% + 6px)}
+.cc-dd-opt{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:9px 11px;border:0;border-radius:9px;background:transparent;color:var(--text);
+  font:inherit;font-size:14.5px;font-weight:500;text-align:left;cursor:pointer;
+  transition:background-color .12s ease,color .12s ease;
+}
+.cc-dd-opt span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cc-dd-opt:hover,.cc-dd-opt:focus-visible{background:#F1F6FB;outline:none}
+.cc-dd-opt[aria-selected=true]{background:#EAF4FF;color:#0758B0;font-weight:600}
+.cc-dd-opt svg{width:15px;height:15px;flex:none;color:#0B7BE8}
 .btn{border-radius:11px}
 .btn.primary{background:#111318;border-color:#111318;color:#FFFFFF;box-shadow:0 6px 16px rgba(13,17,23,.18)}
 .btn.primary:hover{background:#232934;border-color:#232934}
@@ -162,7 +196,7 @@ main{scrollbar-gutter:auto!important}
     <label id="namebox">Your name *<input id="name" autocomplete="name" placeholder="What should we call you?" maxlength="80"></label>
     <label>Working email *<input id="email" type="email" autocomplete="email" placeholder="you@gmail.com" required><span class="hint" id="emailhint">Use your real, active email. Temporary, fake, or +alias emails are blocked.</span></label>
     <label id="wabox">WhatsApp number (with country code) *<input id="whatsapp" type="tel" autocomplete="tel" placeholder="+91 9876543210" maxlength="32"></label>
-    <label id="countrybox">Country *<select id="country" autocomplete="country-name">
+    <div class="fld" id="countrybox"><label for="country_btn">Country *</label><select id="country" autocomplete="country-name" hidden>
       <option value="">Select your country</option>
       <option>India</option><option>United States</option><option>United Kingdom</option><option>Canada</option>
       <option>Australia</option><option>United Arab Emirates</option><option>Saudi Arabia</option><option>Pakistan</option>
@@ -171,9 +205,9 @@ main{scrollbar-gutter:auto!important}
       <option>Spain</option><option>Italy</option><option>Brazil</option><option>Mexico</option>
       <option>Nigeria</option><option>South Africa</option><option>Kenya</option><option>Japan</option>
       <option>South Korea</option><option value="Other">Other country</option>
-    </select></label>
+    </select></div>
     <label id="countryotherbox" hidden>Enter your country *<input id="countryother" placeholder="Your country" maxlength="80"></label>
-    <label id="whybox">Why are you using Clip Cut? *<select id="whysel">
+    <div class="fld" id="whybox"><label for="whysel_btn">Why are you using Clip Cut? *</label><select id="whysel" hidden>
       <option value="">Select your main purpose</option>
       <option>YouTube Shorts, Reels &amp; TikTok</option>
       <option>Twitch / Kick Live Stream Clipping</option>
@@ -181,7 +215,7 @@ main{scrollbar-gutter:auto!important}
       <option>Creator Campaign / Monetization</option>
       <option>Agency / Client Video Editing</option>
       <option value="Other">Other</option>
-    </select></label>
+    </select></div>
     <label id="whydetailbox" hidden>Tell us briefly why<input id="whydetail" placeholder="How do you plan to use Clip Cut?" maxlength="240"></label>
     <label><span class="pwrow">Password<a href="/reset" id="forgot">Forgot password?</a></span><span class="pwbox"><input id="password" type="password" required minlength="8" placeholder="Your password"><button type="button" id="pwshow" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M247.31,124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57,61.26,162.88,48,128,48S61.43,61.26,36.34,86.35C17.51,105.18,9,124,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208s66.57-13.26,91.66-38.34c18.83-18.83,27.3-37.61,27.65-38.4A8,8,0,0,0,247.31,124.76ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.47,133.47,0,0,1,25,128,133.33,133.33,0,0,1,48.07,97.25C70.33,75.19,97.22,64,128,64s57.67,11.19,79.93,33.25A133.46,133.46,0,0,1,231.05,128C223.84,141.46,192.43,192,128,192Zm0-112a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Z"/></svg></button></span><span class="hint" id="pwhint">At least 8 characters.</span></label>
     <button class="btn primary" id="go"></button>
@@ -206,6 +240,61 @@ $("password").autocomplete = up ? "new-password" : "current-password";
 $("password").placeholder = up ? "Choose a password" : "Your password";
 $("country").addEventListener("change", () => { $("countryotherbox").hidden = $("country").value !== "Other"; });
 $("whysel").addEventListener("change", () => { $("whydetailbox").hidden = $("whysel").value !== "Other"; });
+const CARET_SVG = '<svg viewBox="0 0 256 256" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg>';
+const CHECK_SVG = '<svg viewBox="0 0 256 256" aria-hidden="true"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></svg>';
+function closeAllCC(except) {
+  document.querySelectorAll(".cc-dd.open").forEach(el => {
+    if (el !== except) { el.classList.remove("open", "up"); el.querySelector(".cc-dd-btn")?.setAttribute("aria-expanded", "false"); }
+  });
+}
+function skinSelect(sel) {
+  const wrap = document.createElement("div"); wrap.className = "cc-dd";
+  const btn = document.createElement("button"); btn.type = "button"; btn.className = "cc-dd-btn"; btn.id = sel.id + "_btn";
+  btn.setAttribute("aria-haspopup", "listbox"); btn.setAttribute("aria-expanded", "false");
+  const txt = document.createElement("span"); btn.append(txt); btn.insertAdjacentHTML("beforeend", CARET_SVG);
+  const menu = document.createElement("div"); menu.className = "cc-dd-menu"; menu.setAttribute("role", "listbox");
+  const sync = () => {
+    const cur = sel.options[sel.selectedIndex] || sel.options[0];
+    txt.textContent = cur ? cur.textContent : "";
+    btn.classList.toggle("empty", !sel.value);
+    menu.innerHTML = "";
+    [...sel.options].filter(o => o.value !== "").forEach(o => {
+      const it = document.createElement("button"); it.type = "button"; it.className = "cc-dd-opt";
+      it.setAttribute("role", "option"); it.setAttribute("aria-selected", String(o.value === sel.value));
+      const sp = document.createElement("span"); sp.textContent = o.textContent; it.append(sp);
+      if (o.value === sel.value && o.value) it.insertAdjacentHTML("beforeend", CHECK_SVG);
+      it.addEventListener("click", () => {
+        sel.value = o.value; closeAllCC(); sync();
+        sel.dispatchEvent(new Event("change", {bubbles: true}));
+        btn.focus();
+      });
+      menu.append(it);
+    });
+  };
+  btn.addEventListener("click", e => {
+    e.preventDefault(); e.stopPropagation();
+    const opening = !wrap.classList.contains("open");
+    closeAllCC(wrap);
+    if (opening) {
+      const r = btn.getBoundingClientRect();
+      wrap.classList.toggle("up", r.bottom + 260 > window.innerHeight && r.top > 260);
+      wrap.classList.add("open"); btn.setAttribute("aria-expanded", "true");
+      menu.querySelector('[aria-selected="true"]')?.scrollIntoView({block: "nearest"});
+    } else { wrap.classList.remove("open", "up"); btn.setAttribute("aria-expanded", "false"); }
+  });
+  wrap.addEventListener("keydown", e => {
+    if (e.key === "Escape") { closeAllCC(); btn.focus(); return; }
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      if (!wrap.classList.contains("open")) { btn.click(); return; }
+      const opts = [...menu.querySelectorAll(".cc-dd-opt")], i = opts.indexOf(document.activeElement);
+      opts[Math.max(0, Math.min(opts.length - 1, i + (e.key === "ArrowDown" ? 1 : -1)))]?.focus();
+    }
+  });
+  sel.after(wrap); wrap.append(btn, menu); sync();
+}
+document.addEventListener("click", e => { if (!e.target.closest?.(".cc-dd")) closeAllCC(); });
+skinSelect($("country")); skinSelect($("whysel"));
 $("pwshow").addEventListener("click", () => {
   const p = $("password"), on = p.type === "password";
   p.type = on ? "text" : "password";
