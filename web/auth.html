@@ -196,7 +196,6 @@ main{scrollbar-gutter:auto!important}
     <div class="err" id="err" role="alert"></div>
     <label id="namebox">Your name *<input id="name" autocomplete="name" placeholder="What should we call you?" maxlength="80"></label>
     <label>Working email *<input id="email" type="email" autocomplete="email" placeholder="you@gmail.com" required><span class="hint" id="emailhint">Use your real, active email. Temporary, fake, or +alias emails are blocked.</span></label>
-    <label id="wabox">WhatsApp number (with country code) *<input id="whatsapp" type="tel" autocomplete="tel" placeholder="+91 9876543210" maxlength="32"></label>
     <div class="fld" id="countrybox"><label for="country_btn">Country *</label><select id="country" autocomplete="country-name" hidden>
       <option value="">Select your country</option>
       <option>India</option><option>United States</option><option>United Kingdom</option><option>Canada</option>
@@ -208,6 +207,7 @@ main{scrollbar-gutter:auto!important}
       <option>South Korea</option><option value="Other">Other country</option>
     </select></div>
     <label id="countryotherbox" hidden>Enter your country *<input id="countryother" placeholder="Your country" maxlength="80"></label>
+    <label id="wabox">WhatsApp number (with country code) *<input id="whatsapp" type="tel" autocomplete="tel" placeholder="+91 9876543210" maxlength="32"></label>
     <div class="fld" id="whybox"><label for="whysel_btn">Why are you using Clip Cut? *</label><select id="whysel" hidden>
       <option value="">Select your main purpose</option>
       <option>YouTube Shorts, Reels &amp; TikTok</option>
@@ -239,7 +239,26 @@ $("namebox").hidden = !up; $("wabox").hidden = !up; $("countrybox").hidden = !up
 $("emailhint").hidden = !up; $("pwhint").hidden = !up; $("forgot").hidden = up;
 $("password").autocomplete = up ? "new-password" : "current-password";
 $("password").placeholder = up ? "Choose a password" : "Your password";
-$("country").addEventListener("change", () => { $("countryotherbox").hidden = $("country").value !== "Other"; });
+const DIAL = {
+  "India":"+91", "United States":"+1", "United Kingdom":"+44", "Canada":"+1", "Australia":"+61",
+  "United Arab Emirates":"+971", "Saudi Arabia":"+966", "Pakistan":"+92", "Bangladesh":"+880",
+  "Indonesia":"+62", "Philippines":"+63", "Malaysia":"+60", "Singapore":"+65", "Germany":"+49",
+  "France":"+33", "Netherlands":"+31", "Spain":"+34", "Italy":"+39", "Brazil":"+55", "Mexico":"+52",
+  "Nigeria":"+234", "South Africa":"+27", "Kenya":"+254", "Japan":"+81", "South Korea":"+82"
+};
+let lastAutoDial = "";
+$("country").addEventListener("change", () => {
+  const c = $("country").value, code = DIAL[c] || "", wa = $("whatsapp"), cur = wa.value.trim();
+  $("countryotherbox").hidden = c !== "Other";
+  wa.placeholder = code ? `${code} 9876543210` : "+1 2345678900";
+  if (!cur || (lastAutoDial && cur.startsWith(lastAutoDial))) {
+    const rest = lastAutoDial && cur.startsWith(lastAutoDial) ? cur.slice(lastAutoDial.length).trimStart() : "";
+    wa.value = code ? `${code} ${rest}` : rest;
+  } else if (code && !cur.startsWith("+")) {
+    wa.value = `${code} ${cur}`;
+  }
+  lastAutoDial = code;
+});
 $("whysel").addEventListener("change", () => { $("whydetailbox").hidden = $("whysel").value !== "Other"; });
 const CARET_SVG = '<svg viewBox="0 0 256 256" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg>';
 const CHECK_SVG = '<svg viewBox="0 0 256 256" aria-hidden="true"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></svg>';
@@ -328,9 +347,9 @@ $("f").addEventListener("submit", async e => {
   if (up) {
     if (name.length < 2) return fail("Enter your full name.");
     if (!email) return fail("Enter your working email address.");
+    if (country.length < 2) return fail("Select your country.");
     const waDigits = whatsapp.replace(/[\s\-().+]+/g, "");
     if (!/^\d{7,15}$/.test(waDigits)) return fail("Enter a valid WhatsApp number with country code (e.g. +91 9876543210).");
-    if (country.length < 2) return fail("Select your country.");
     if (purpose.length < 3) return fail("Tell us why you are using Clip Cut.");
     if (password.length < 8) return fail("Password must be at least 8 characters.");
   }
