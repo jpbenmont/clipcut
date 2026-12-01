@@ -360,10 +360,32 @@ const tile = (icon, big, label, small = "") => `<div class="tile"><i>${ic(icon)}
 function drawOverview(a) {
   const t = a.totals, sv = a.server, ok = (v, l) => `<span class="pill ${v ? "ok" : "bad"}">${esc(l)}</span>`;
   const ai = sv.ai_key ? `AI: ${[sv.ai_provider, sv.ai_model].filter(Boolean).join(", ") || "ready"}` : "No AI key";
-  const n = a.now || {}, ld = sv.load || {};
+  const n = a.now || {}, ld = sv.load || {}, as = a.ai_status || {}, lm = a.limits || {};
   const live = (big, label, small, hot) => `<div class="tile now${hot ? " hot" : ""}">${hot ? `<span class="nowdot"></span>` : ""}<b>${esc(big)}</b><span>${esc(label)}</span>${small ? `<small>${esc(small)}</small>` : ""}</div>`;
+  const chainRows = (as.chain || []).map(c => {
+    const q = c.quota || {};
+    const remTok = q["remaining-tokens"] ? `${num(q["remaining-tokens"])}${q["limit-tokens"] ? " / " + num(q["limit-tokens"]) : ""} tokens left` : "";
+    const remReq = q["remaining-requests"] ? `${num(q["remaining-requests"])}${q["limit-requests"] ? " / " + num(q["limit-requests"]) : ""} req left` : "";
+    const quotaTxt = [remTok, remReq].filter(Boolean).join(" · ") || "Managed by provider quota (live headers appear after calls)";
+    return `<tr>
+      <td><span class="pill ${c.role === "primary" ? "brand" : ""}">${esc(c.role === "primary" ? "Primary" : "Auto backup")}</span> <b>${esc(c.label)}</b></td>
+      <td class="sub" style="white-space:normal">${esc((c.models || []).join(" → "))}</td>
+      <td>${c.healthy ? `<span class="pill ok">Healthy</span>` : `<span class="pill warn">Cooldown (${num(c.cooldown_s)}s)</span>`}</td>
+      <td class="sub" style="white-space:normal">${esc(quotaTxt)}</td>
+    </tr>`;
+  }).join("");
+  const lastU = as.last_used && as.last_used.model ? `Last answered by ${as.last_used.provider} / ${as.last_used.model} (${ago(as.last_used.at)})` : "No AI calls recorded since last server start.";
+  const topRows = (a.top_users || []).map(u => `<tr class="u" data-act="user" data-id="${esc(u.id)}">
+    <td><b>${esc(u.name || u.email.split("@")[0])}</b>${u.role === "admin" ? ` <span class="pill brand">Admin</span>` : ""}<div class="em">${esc(u.email)}</div></td>
+    <td class="sub">${esc(u.country || "—")}</td>
+    <td class="num">${num(u.videos)}</td>
+    <td class="num">${num(u.clips)}</td>
+    <td class="num">${num(u.ai_calls)}</td>
+    <td class="num">${esc(kfmt(u.tokens || 0))}</td>
+  </tr>`).join("");
   return `<h3 class="sect"><span class="nowdot"></span>Right now</h3>
     <div class="tiles now-tiles">
+      ${live(num(t.online_now || 0), "Active right now", `${num(t.active_24h || 0)} in last 24h · ${num(t.active_7d)} in 7d`, (t.online_now || 0) > 0)}
       ${live(num(n.videos_running), "Videos being made", `${num(n.videos_waiting)} waiting in line`, n.videos_running > 0)}
       ${live(num(n.clips_making), "Clips being made", "Rendering or waiting to render", n.clips_making > 0)}
       ${live(num(n.live), "Live recordings", n.live ? `by ${num(n.live_people)} ${n.live_people === 1 ? "person" : "people"}` : "None right now", n.live > 0)}
@@ -371,20 +393,34 @@ function drawOverview(a) {
     <div class="tiles now-tiles">
       ${live(`${sv.free_gb} GB`, "Free disk space", sv.free_gb < 15 ? "Low: new uploads stop when the drive is almost full" : "Room for new videos")}
       ${live(`${ld.cpu ?? "–"}%`, "Processor in use", ld.busy ? "Near full: new videos are queueing" : "Has room")}
-      ${live(`${ld.ram_free_gb ?? "–"} GB`, "Memory free", "")}
+      ${live(`${ld.ram_free_gb ?? "–"} GB`, "Memory free", `Limits: ${lm.max_video_hours || "∞"}h video · ${lm.max_upload_mb || "∞"} MB upload`)}
       <div class="tile now"><b style="font-size:15px;letter-spacing:0">Services</b><div class="row" style="margin-top:8px">${ok(sv.ai_key, ai)}${ok(sv.speech_model, "Transcription")}${Object.entries(sv.speech_more || {}).map(([k, y]) => ok(y, k + " speech")).join("")}${ok(sv.google, "Google sign-in")}</div></div>
     </div>
-    <h3 class="sect">All time</h3>
+    <h3 class="sect">Sign-ups, Activity &amp; AI Usage</h3>
     <div class="tiles">
-      ${tile("users", num(t.users), "Accounts in total", `${num(t.verified)} confirmed their email, ${num(t.disabled)} disabled`)}
-      ${tile("plus", num(t.signups_7d), "Signed up, last 7 days", `${num(t.signups_today)} today, ${num(t.signups_30d)} in 30 days`)}
-      ${tile("clock", num(t.active_7d), "Active, last 7 days", `${num(t.admins)} admin${t.admins === 1 ? "" : "s"}`)}
-      ${tile("video", num(t.videos), "Videos processed", `${num(t.clips)} clips made`)}
+      ${tile("users", num(t.users), "Total sign-ups", `${num(t.verified)} verified · ${num(t.disabled)} disabled · ${num(t.admins)} admin${t.admins === 1 ? "" : "s"}`)}
+      ${tile("plus", num(t.signups_today), "Signed up today", `${num(t.signups_7d)} in 7d · ${num(t.signups_30d)} in 30d`)}
+      ${tile("clock", num(t.active_24h || 0), "Active in 24 hours", `${num(t.active_7d)} in last 7 days`)}
+      ${tile("video", num(t.videos), "Videos processed", `${num(t.clips)} clips created in total`)}
     </div><div class="tiles">
       ${tile("bolt", num(t.ai_calls), "AI calls in total", `${num(t.ai_calls_today)} today`)}
-      ${tile("chart", kfmt(t.tokens), "AI tokens used", "Counted on your own AI key")}
-      ${tile("video", num(t.recording), "Recording right now", "Live streams being clipped")}
-      ${tile("clock", num(t.working), "Videos in progress", `${num(sv.running)} running, ${num(sv.waiting)} waiting`)}
+      ${tile("chart", kfmt(t.tokens), "Total AI tokens used", `${kfmt(t.tokens_today || 0)} today · ${kfmt(t.tokens_in || 0)} in / ${kfmt(t.tokens_out || 0)} out`)}
+      ${tile("video", num(t.recording), "Recording right now", `Cap: ${lm.max_live_per_user || "∞"} live/user`)}
+      ${tile("clock", num(t.working), "Jobs in progress", `${num(sv.running)} running · ${num(sv.waiting)} waiting`)}
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-head">
+        <div><h2>AI Models, Automatic Failover &amp; Remaining Quota</h2><p class="sub">${esc(lastU)}</p></div>
+        <a class="btn sm" href="/app">Manage AI &amp; Apps in Clip Cut →</a>
+      </div>
+      ${chainRows ? `<div class="scroll"><table><tr><th>Provider</th><th>Models (failover order)</th><th>Health</th><th>Remaining Quota</th></tr>${chainRows}</table></div>` : `<p class="help">No AI provider configured yet.</p>`}
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-head">
+        <div><h2>Top creators (who created how much)</h2><p class="sub">Ranked by clips, videos and AI tokens</p></div>
+        <div class="row"><button class="btn sm" data-act="tab" data-t="users">All users</button><a class="btn sm primary" href="/api/admin/users.csv" download>Download CSV</a></div>
+      </div>
+      ${topRows ? `<div class="scroll"><table><tr><th>Account</th><th>Country</th><th class="num">Videos</th><th class="num">Clips</th><th class="num">AI calls</th><th class="num">AI tokens</th></tr>${topRows}</table></div>` : `<p class="help">No accounts yet.</p>`}
     </div>
     <div class="split">
       <div class="card"><div class="card-head"><div><h2>Sign-ups</h2><p class="sub">New accounts per day, last 30 days</p></div></div>${bars(a.daily, "signups", null, v => String(Math.round(v)), "New accounts per day", ["Sign-ups"])}</div>
@@ -406,7 +442,7 @@ async function loadUsers() {
   catch (e) { if (seq === usersSeq) toast(e.message, "bad"); }
   if (seq === usersSeq && S.tab === "users") draw();
 }
-const shownUser = id => (S.ul?.users || []).find(x => x.id === id);
+const shownUser = id => (S.ul?.users || []).find(x => x.id === id) || (S.data?.top_users || []).find(x => x.id === id);
 function drawUsers(a) {
   const seg = (k, l) => `<button class="${S.filter === k ? "on" : ""}" data-act="filter" data-k="${k}">${l}</button>`;
   const th = (k, l) => `<th class="num"><button data-act="sort" data-k="${k}" style="all:unset;cursor:pointer;color:${S.sort === k ? "var(--brand-deep)" : "inherit"}">${l}</button></th>`;

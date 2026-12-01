@@ -60,8 +60,44 @@ NO_KEY = {"ollama", "lmstudio", "custom"}       # a model running on your own ma
 _lock = threading.Lock()
 _saved = {"at": None, "data": {}}
 _override: contextvars.ContextVar = contextvars.ContextVar("peakcut_ai_override", default=None)
-_down: dict = {}                        # (provider, model) -> monotonic time until which it is skipped when another exists
+_down: dict = {}                        # provider -> monotonic time until which it is skipped when another exists
 COOLDOWN_S = 120.0
+_last_used: dict = {"provider": "", "model": "", "at": 0.0}
+_quota: dict = {}                        # provider -> latest rate-limit headers from the provider
+
+
+def _note_headers(r, prov: str, model: str):
+    """Record the model that just answered and any rate-limit / remaining-quota headers the provider sent back."""
+    _last_used.update(provider=prov, model=model, at=time.time())
+    hdrs = getattr(r, "headers", None) or {}
+    info = {}
+    for k in ("x-ratelimit-remaining-tokens", "x-ratelimit-limit-tokens", "x-ratelimit-reset-tokens",
+              "x-ratelimit-remaining-requests", "x-ratelimit-limit-requests", "x-ratelimit-reset-requests"):
+        v = hdrs.get(k)
+        if v:
+            info[k.replace("x-ratelimit-", "")] = str(v)
+    if info:
+        info["at"] = time.time()
+        info["model"] = model
+        _quota[prov] = info
+
+
+def runtime_status() -> dict:
+    """Live view of primary + backup AI providers, cooldown state, last answered model, and provider-reported quota."""
+    now_m = time.monotonic()
+    pri = current()
+    chain = []
+    if ready():
+        cd = max(0, int(_down.get(pri["provider"], 0.0) - now_m))
+        chain.append({"role": "primary", "provider": pri["provider"], "label": PROVIDERS.get(pri["provider"], (pri["provider"],))[0],
+                      "models": list(pri["models"]), "healthy": cd == 0, "cooldown_s": cd,
+                      "quota": _quota.get(pri["provider"], {})})
+        for b in backups():
+            cd = max(0, int(_down.get(b["provider"], 0.0) - now_m))
+            chain.append({"role": "backup", "provider": b["provider"], "label": PROVIDERS.get(b["provider"], (b["provider"],))[0],
+                          "models": list(b["models"]), "healthy": cd == 0, "cooldown_s": cd,
+                          "quota": _quota.get(b["provider"], {})})
+    return {"chain": chain, "last_used": dict(_last_used), "problem": problem.get("text", "")}
 
 
 def _file():
@@ -610,6 +646,7 @@ def word_times(audio: tuple, lang: str = "", timeout: float = 180):
     r = httpx.post(url, json=body, headers={"x-goog-api-key": key()}, timeout=timeout)
     if r.status_code != 200:
         _fail(r, model)
+    _note_headers(r, provider(), model)
     data = r.json()
     u = data.get("usage") or {}
     sent = int(u.get("total_input_tokens") or 0)
@@ -665,6 +702,7 @@ def see(prompt: str, image: bytes, timeout: float | None = None) -> tuple[str, i
     r = httpx.post(f"{base_url()}/chat/completions", json=body, headers=headers, timeout=timeout or 120)
     if r.status_code != 200:
         _fail(r, model)
+    _note_headers(r, provider(), model)
     data = _openai_body(r)
     text = (data["choices"][0]["message"].get("content") or "")
     u = data.get("usage") or {}
@@ -701,6 +739,7 @@ def _gemini(model, prompt, schema, timeout=None, temperature=0.4, images=None, a
         used_plain = True
     if r.status_code != 200:
         _fail(r, model)
+    _note_headers(r, provider(), model)
     data = r.json()
     u = data.get("usageMetadata", {})
     sent = int(u.get("promptTokenCount") or 0)
@@ -780,6 +819,7 @@ def _openai(model, prompt, schema, timeout=None, temperature=0.4, images=None):
             break
     if r.status_code != 200:
         _fail(r, model)
+    _note_headers(r, provider(), model)
     data = _openai_body(r)
     u = data.get("usage") or {}
     return _parse(data["choices"][0]["message"].get("content")), int(u.get("prompt_tokens") or 0), int(u.get("completion_tokens") or 0)
@@ -793,6 +833,7 @@ def _anthropic(model, prompt, schema, timeout=None, temperature=0.4, images=None
                    headers={"x-api-key": key(), "anthropic-version": "2023-06-01"})
     if r.status_code != 200:
         _fail(r, model)
+    _note_headers(r, provider(), model)
     data = r.json()
     text = "".join(b.get("text", "") for b in data.get("content", []) if b.get("type") == "text")
     u = data.get("usage") or {}

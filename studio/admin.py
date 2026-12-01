@@ -38,7 +38,7 @@ def overview() -> dict:
     from . import ai, auth, fetch_model, jobs, live, load, mailer, transcribe
     now = time.time()
     midnight = time.mktime(time.localtime(now)[:3] + (0, 0, 0, 0, 0, -1))
-    d7, d30 = now - 7 * 86400, now - 30 * 86400
+    d1, d7, d30, online_cut = now - 86400, now - 7 * 86400, now - 30 * 86400, now - 600
     u, g = db.users.c, db.usage.c
     tok = g.tokens_in + g.tokens_out
     with db.engine.connect() as c:
@@ -48,6 +48,8 @@ def overview() -> dict:
         verified = {r[0] for r in c.execute(sa.select(db.email_ok.c.user_id))}
         used = {r[0]: (r[1], int(r[2] or 0)) for r in c.execute(sa.select(g.user_id, sa.func.count(), sa.func.sum(tok)).group_by(g.user_id))}
         calls_today = c.execute(sa.select(sa.func.count()).select_from(db.usage).where(g.t >= midnight)).scalar()
+        tok_today = c.execute(sa.select(sa.func.sum(tok)).where(g.t >= midnight)).scalar() or 0
+        tok_in_all, tok_out_all = c.execute(sa.select(sa.func.sum(g.tokens_in), sa.func.sum(g.tokens_out))).one()
 
         days = [_day(now - 86400 * i) for i in range(29, -1, -1)]
         daily = {d: {"day": d, "signups": 0, "tokens": 0, "calls": 0} for d in days}
@@ -94,18 +96,26 @@ def overview() -> dict:
             "videos": vids[r.id], "clips": clips[r.id],
         })
     _rows_cache["t"] = time.time()
+    top_users = sorted(users, key=lambda x: (x["clips"], x["videos"], x["tokens"]), reverse=True)[:8]
     return {
         "totals": {"users": int(n_users), "verified": sum(1 for x in users if x["verified"]),
                    "disabled": sum(1 for x in users if x["disabled"]), "admins": sum(1 for x in users if x["role"] == "admin"),
                    "signups_today": sum(1 for x in users if x["created_at"] >= midnight),
                    "signups_7d": sum(1 for x in users if x["created_at"] >= d7),
                    "signups_30d": sum(1 for x in users if x["created_at"] >= d30),
+                   "online_now": sum(1 for x in users if (x["last_seen"] or 0) >= online_cut),
+                   "active_24h": sum(1 for x in users if (x["last_seen"] or 0) >= d1),
                    "active_7d": sum(1 for x in users if (x["last_seen"] or 0) >= d7),
                    "ai_calls": sum(v[0] for v in used.values()), "ai_calls_today": int(calls_today),
-                   "tokens": sum(v[1] for v in used.values()),
+                   "tokens": sum(v[1] for v in used.values()), "tokens_today": int(tok_today),
+                   "tokens_in": int(tok_in_all or 0), "tokens_out": int(tok_out_all or 0),
                    "videos": len(all_jobs), "clips": sum(clips.values()), "recording": len(live.active()),
                    "working": sum(1 for j in all_jobs if j["status"] in ("queued", "running"))},
-        "daily": list(daily.values()), "by_purpose": by_purpose, "log": log, "now": now_box,
+        "daily": list(daily.values()), "by_purpose": by_purpose, "top_users": top_users,
+        "log": log, "now": now_box, "ai_status": ai.runtime_status(),
+        "limits": {"max_video_hours": config.MAX_VIDEO_HOURS, "max_upload_mb": config.MAX_UPLOAD_MB,
+                   "max_user_gb": config.MAX_USER_GB, "max_jobs_per_user": config.MAX_ACTIVE_JOBS_PER_USER,
+                   "max_live_per_user": config.MAX_LIVE_PER_USER, "max_signups_per_ip": config.MAX_SIGNUPS_PER_IP},
         "server": {"speech_model": transcribe.model_ready(),
                    "speech_more": {m[0]: fetch_model.ready(k) for k, m in fetch_model.MODELS.items() if k != fetch_model.DEFAULT},
                    "ai_key": ai.ready(), "ai_provider": ai.label(),
