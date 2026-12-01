@@ -40,10 +40,16 @@ def _quiet(fn):
 
 app = FastAPI(title="Clip Cut", docs_url=None, redoc_url=None, openapi_url=None)
 WEB = config.ROOT / "web"
-OPEN = ("/api/auth/", "/pub/", "/api/public", "/auth/google/", "/auth/verify", "/brand/", "/assets/", "/webhooks/meta/", "/healthz", "/favicon.ico", "/robots.txt", "/sitemap.xml", "/llms.txt")
+OPEN = ("/api/auth/", "/pub/", "/api/public", "/auth/google/", "/auth/verify", "/brand/", "/assets/", "/webhooks/meta/", "/healthz", "/favicon.ico", "/robots.txt", "/sitemap.xml", "/llms.txt", "/llms-full.txt")
+_SEO_ROUTES = {s: "seo.html" for s in seo.SLUGS}
+for _lc in seo.LANG_CODES:
+    if _lc != "en":
+        _SEO_ROUTES[f"/{_lc}"] = "seo.html"
+        for _s in seo.SLUGS:
+            _SEO_ROUTES[f"/{_lc}{_s}"] = "seo.html"
 PAGES = {"/": "landing.html", "/login": "auth.html", "/signup": "auth.html", "/reset": "reset.html",
          "/privacy": "legal.html", "/terms": "legal.html", "/acceptable-use": "legal.html",
-         "/data-deletion": "legal.html", **{s: "seo.html" for s in seo.SLUGS}}
+         "/data-deletion": "legal.html", **_SEO_ROUTES}
 VIDEO_TYPES = {".mp4", ".mov", ".mkv", ".webm", ".m4v", ".ts", ".flv"}
 CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
        "font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; "
@@ -441,16 +447,24 @@ _LANDING: dict = {}
 def landing():
     f = WEB / "landing.html"
     m = f.stat().st_mtime
-    if _LANDING.get("m") != m:
-        html = f.read_text(encoding="utf-8").replace("{{SITE}}", config.PUBLIC_URL)
-        _LANDING.update(m=m, html=html, etag='"' + hashlib.md5(html.encode()).hexdigest() + '"')
+    site = config.PUBLIC_URL.rstrip("/")
+    gmeta = seo.google_verification_tag()
+    key = (m, site, gmeta)
+    if _LANDING.get("key") != key:
+        html = (f.read_text(encoding="utf-8")
+                 .replace("{{SITE}}", site)
+                 .replace("{{HREFLANG}}", seo.hreflang_tags("home", site))
+                 .replace("{{GOOGLE_META}}", gmeta))
+        _LANDING.update(key=key, html=html, etag='"' + hashlib.md5(html.encode()).hexdigest() + '"')
     # fresh for five minutes; after that a CDN or browser may show its copy while it quietly fetches the new one
     return HTMLResponse(_LANDING["html"], headers={"Cache-Control": "public, max-age=300, stale-while-revalidate=86400",
+                                                   "Content-Language": "en",
                                                    "ETag": _LANDING["etag"]})
 
 
 @app.get("/robots.txt")
 def robots():
+    site = config.PUBLIC_URL.rstrip("/")
     txt = (
         "User-agent: *\n"
         "Allow: /\n"
@@ -460,15 +474,21 @@ def robots():
         "Disallow: /auth/\n"
         "Disallow: /reset\n"
         "Disallow: /media/\n\n"
-        "# Explicitly allow major search & AI discovery crawlers on public pages\n"
+        "# Explicitly welcome Google Search & AI discovery crawlers on public pages\n"
         "User-agent: Googlebot\nAllow: /\nDisallow: /app\nDisallow: /api/\n\n"
+        "User-agent: GoogleOther\nAllow: /\nDisallow: /app\nDisallow: /api/\n\n"
+        "User-agent: Google-Extended\nAllow: /\nDisallow: /app\nDisallow: /api/\n\n"
+        "User-agent: Bingbot\nAllow: /\nDisallow: /app\nDisallow: /api/\n\n"
         "User-agent: GPTBot\nAllow: /\nDisallow: /app\nDisallow: /api/\n\n"
         "User-agent: OAI-SearchBot\nAllow: /\nDisallow: /app\nDisallow: /api/\n\n"
+        "User-agent: ChatGPT-User\nAllow: /\nDisallow: /app\nDisallow: /api/\n\n"
         "User-agent: PerplexityBot\nAllow: /\nDisallow: /app\nDisallow: /api/\n\n"
         "User-agent: ClaudeBot\nAllow: /\nDisallow: /app\nDisallow: /api/\n\n"
-        "User-agent: Google-Extended\nAllow: /\nDisallow: /app\nDisallow: /api/\n\n"
-        f"Sitemap: {config.PUBLIC_URL}/sitemap.xml\n"
-        f"# AI summary: {config.PUBLIC_URL}/llms.txt\n"
+        "User-agent: Claude-Web\nAllow: /\nDisallow: /app\nDisallow: /api/\n\n"
+        "User-agent: Applebot\nAllow: /\nDisallow: /app\nDisallow: /api/\n\n"
+        f"Sitemap: {site}/sitemap.xml\n"
+        f"# AI concise overview: {site}/llms.txt\n"
+        f"# AI full reference: {site}/llms-full.txt\n"
     )
     return Response(txt, media_type="text/plain", headers={"Cache-Control": "public, max-age=86400"})
 
@@ -479,29 +499,37 @@ def llms_txt():
                     headers={"Cache-Control": "public, max-age=3600"})
 
 
+@app.get("/llms-full.txt")
+def llms_full_txt():
+    return Response(seo.llms_full_txt(), media_type="text/plain; charset=utf-8",
+                    headers={"Cache-Control": "public, max-age=3600"})
+
+
 @app.get("/sitemap.xml")
 def sitemap():
     day = time.strftime("%Y-%m-%d")
-    pages = [("/", "1.0", "weekly")] + [(s, "0.9", "weekly") for s in seo.SLUGS] + [
-        ("/signup", "0.8", "monthly"), ("/login", "0.4", "monthly"), ("/terms", "0.3", "yearly"),
-        ("/privacy", "0.3", "yearly"), ("/acceptable-use", "0.2", "yearly"),
-    ]
-    body = "".join(f"<url><loc>{config.PUBLIC_URL}{u}</loc><lastmod>{day}</lastmod><changefreq>{c}</changefreq>"
-                   f"<priority>{p}</priority></url>" for u, p, c in pages)
-    return Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-                    + body + "</urlset>", media_type="application/xml", headers={"Cache-Control": "public, max-age=86400"})
+    return Response(seo.sitemap_xml(day), media_type="application/xml; charset=utf-8",
+                    headers={"Cache-Control": "public, max-age=86400"})
 
 
-@app.get("/free-ai-video-clipper")
-@app.get("/free-youtube-clip-maker")
-@app.get("/free-twitch-clip-maker")
-@app.get("/free-kick-clip-maker")
-@app.get("/free-podcast-clip-maker")
-@app.get("/free-video-caption-generator")
-def seo_tool_page(request: Request):
-    slug = request.url.path.strip("/")
-    return HTMLResponse(seo.render_page(slug),
-                        headers={"Cache-Control": "public, max-age=300, stale-while-revalidate=86400"})
+def _make_seo_endpoint(slug: str, lang: str = "en"):
+    def _endpoint():
+        return HTMLResponse(
+            seo.render_page(slug, lang),
+            headers={"Cache-Control": "public, max-age=300, stale-while-revalidate=86400",
+                     "Content-Language": lang},
+        )
+    return _endpoint
+
+
+for _slug in seo.SEO_PAGES:
+    app.add_api_route(f"/{_slug}", _make_seo_endpoint(_slug, "en"), methods=["GET"], include_in_schema=False)
+for _lc in seo.LANG_CODES:
+    if _lc == "en":
+        continue
+    app.add_api_route(f"/{_lc}", _make_seo_endpoint("home", _lc), methods=["GET"], include_in_schema=False)
+    for _slug in seo.SEO_PAGES:
+        app.add_api_route(f"/{_lc}/{_slug}", _make_seo_endpoint(_slug, _lc), methods=["GET"], include_in_schema=False)
 
 
 @app.get("/login")

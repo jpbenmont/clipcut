@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{LANG}}" dir="{{DIR}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,17 +7,24 @@
 <meta name="description" content="{{DESC}}">
 <meta name="keywords" content="{{KEYWORDS}}">
 <link rel="canonical" href="{{URL}}">
-<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+{{HREFLANG}}
+{{GOOGLE_META}}
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <meta name="theme-color" content="#0B7BE8">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Clip Cut by Sevorse">
+<meta property="og:locale" content="{{LOCALE}}">
+{{OG_ALT}}
 <meta property="og:url" content="{{URL}}">
 <meta property="og:title" content="{{TITLE}}">
 <meta property="og:description" content="{{DESC}}">
-<meta property="og:image" content="{{SITE}}/brand/logo-email.png">
+<meta property="og:image" content="{{SITE}}/brand/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{{TITLE}}">
 <meta name="twitter:description" content="{{DESC}}">
+<meta name="twitter:image" content="{{SITE}}/brand/og-cover.png">
 <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -166,19 +173,28 @@ details p{margin-top:10px;color:var(--dim);font-size:15px}
 .rel-link:hover{background:#EAF4FF;border-color:#0B7BE8}
 .rel-link.active{background:#111318;border-color:#111318;color:#FFFFFF}
 
-/* Footer */
+/* Footer & Language Switcher */
 footer.site{background:#0D1117;color:#94A3B8;padding:48px 0 28px;font-size:14px;margin-top:32px}
 footer.site .fwrap{max-width:1120px;margin:0 auto;padding:0 24px}
-footer.site .fgrid{display:grid;grid-template-columns:1.3fr repeat(3,1fr);gap:28px}
+footer.site .fgrid{display:grid;grid-template-columns:1.3fr repeat(4,1fr);gap:24px}
 footer.site .fbrand img{height:30px;display:block;margin-bottom:12px}
-footer.site .fbrand p{max-width:290px;line-height:1.6;margin-bottom:16px}
+footer.site .fbrand p{max-width:280px;line-height:1.6;margin-bottom:16px}
 footer.site h4{font-size:13px;font-weight:600;color:#FFFFFF;margin:4px 0 12px}
-footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:9px}
+footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 footer.site ul a{color:#94A3B8;text-decoration:none}
 footer.site ul a:hover{color:#38A8FF}
-footer.site .fbottom{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:36px;padding-top:18px;border-top:1px solid rgba(255,255,255,.08);font-size:13px}
+.lang-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:28px;padding-top:20px;border-top:1px solid rgba(255,255,255,.08)}
+.lang-label{font-size:12.5px;font-weight:600;color:#CBD5E1;margin-inline-end:6px}
+.lang-pill{
+  display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:8px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);color:#CBD5E1;
+  font-size:12.5px;font-weight:500;text-decoration:none;transition:background-color .15s ease,border-color .15s ease;
+}
+.lang-pill:hover{background:rgba(56,168,255,.18);border-color:rgba(56,168,255,.45);color:#FFFFFF}
+.lang-pill.active{background:#0B7BE8;border-color:#0B7BE8;color:#FFFFFF}
+footer.site .fbottom{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:20px;padding-top:18px;border-top:1px solid rgba(255,255,255,.08);font-size:13px}
 
-@media (max-width:860px){
+@media (max-width:960px){
   header.nav nav{display:none}
   .steps-grid,.feats-grid,.cmp-box{grid-template-columns:1fr}
   footer.site .fgrid{grid-template-columns:1fr 1fr}
@@ -198,12 +214,12 @@ footer.site .fbottom{display:flex;justify-content:space-between;gap:12px;flex-wr
 <header class="nav" id="nav"><div class="bar-in">
   <a href="/" aria-label="Clip Cut home"><img src="/brand/logo-light.svg?v=2" alt="Clip Cut"></a>
   <nav aria-label="Main">
-    <a href="#how">How it works</a>
-    <a href="#features">Features</a>
-    <a href="#faq">FAQ</a>
-    <a href="#tools">Free tools</a>
+    <a href="#how">{{NAV_HOW}}</a>
+    <a href="#features">{{NAV_FEAT}}</a>
+    <a href="#faq">{{NAV_FAQ}}</a>
+    <a href="#tools">{{NAV_TOOLS}}</a>
   </nav>
-  <a class="nav-cta" href="/signup" id="navCta">Open Clip Cut</a>
+  <a class="nav-cta" href="/signup" id="navCta">{{CTA_OPEN}}</a>
 </div></header>
 
 <main>
@@ -215,51 +231,41 @@ footer.site .fbottom{display:flex;justify-content:space-between;gap:12px;flex-wr
     <input id="seoLink" type="url" inputmode="url" placeholder="{{PLACEHOLDER}}" autocomplete="off" aria-label="Video link">
     <button class="btn primary" type="submit">{{CTA}}</button>
   </form></div>
-  <div class="hero-sub">
-    <span>✓ 100% Free ($0)</span>
-    <span>✓ Zero Watermark</span>
-    <span>✓ 1080×1920 Vertical 9:16</span>
-    <span>✓ Word-by-Word Captions</span>
-  </div>
+  <div class="hero-sub">{{HERO_SUB}}</div>
 </div></div>
 
 <section id="how"><div class="wrap">
-  <h2 class="sec-title">How it works in 3 simple steps</h2>
-  <p class="sec-sub">No editing timeline, no complicated setup — paste a link or upload your MP4 and download finished vertical clips.</p>
+  <h2 class="sec-title">{{STEPS_H2}}</h2>
+  <p class="sec-sub">{{STEPS_SUB}}</p>
   <div class="steps-grid">{{STEPS}}</div>
 </div></section>
 
 <section id="features"><div class="wrap">
-  <h2 class="sec-title">Everything you need for viral vertical clips</h2>
-  <p class="sec-sub">Built by Sevorse as a genuinely free AI clipping tool for creators, streamers, podcasters, and clippers.</p>
+  <h2 class="sec-title">{{FEATS_H2}}</h2>
+  <p class="sec-sub">{{FEATS_SUB}}</p>
   <div class="feats-grid">{{FEATURES}}</div>
 </div></section>
 
 <section><div class="wrap">
   <div class="cmp-box">
     <div>
-      <h2>Why creators switch to Clip Cut by Sevorse</h2>
-      <p>Keep full control over your clips, captions, and layouts without paying monthly subscriptions or exporting watermarked videos.</p>
-      <div style="margin-top:20px"><a class="btn" href="/signup" id="midCta">Start clipping for free →</a></div>
+      <h2>{{CMP_H2}}</h2>
+      <p>{{CMP_P}}</p>
+      <div style="margin-top:20px"><a class="btn" href="/signup" id="midCta">{{CMP_CTA}}</a></div>
     </div>
-    <div class="cmp-list">
-      <div class="cmp-item"><span>Monthly subscription</span><b>$0 Free</b></div>
-      <div class="cmp-item"><span>Export watermark</span><b>None (Clean MP4)</b></div>
-      <div class="cmp-item"><span>Output quality</span><b>1080×1920 (9:16)</b></div>
-      <div class="cmp-item"><span>Animated captions</span><b>Bounce · Hype · Clean</b></div>
-    </div>
+    <div class="cmp-list">{{CMP_ROWS}}</div>
   </div>
 </div></section>
 
 <section id="faq"><div class="wrap">
-  <h2 class="sec-title">Frequently asked questions</h2>
-  <p class="sec-sub">Quick answers about using Clip Cut by Sevorse.</p>
+  <h2 class="sec-title">{{FAQ_H2}}</h2>
+  <p class="sec-sub">{{FAQ_SUB}}</p>
   <div class="faq-wrap">{{FAQS}}</div>
 </div></section>
 
 <section id="tools"><div class="wrap">
-  <h2 class="sec-title">More free AI clipping tools by Sevorse</h2>
-  <p class="sec-sub">Pick the workflow built for your content format.</p>
+  <h2 class="sec-title">{{REL_H2}}</h2>
+  <p class="sec-sub">{{REL_SUB}}</p>
   <div class="rel-row">{{RELATED}}</div>
 </div></section>
 </main>
@@ -270,19 +276,30 @@ footer.site .fbottom{display:flex;justify-content:space-between;gap:12px;flex-wr
       <a href="/" aria-label="Clip Cut home"><img src="/brand/logo-light.svg?v=2" alt="Clip Cut"></a>
       <p>Free AI video clipper for YouTube, Twitch, Kick, and podcasts. Captioned 9:16 vertical clips with zero watermark.</p>
     </div>
+    <div><h4>Product</h4><ul>
+      <li><a href="/how-it-works">How it works</a></li>
+      <li><a href="/features">Features</a></li>
+      <li><a href="/live-stream-clipper">Live clipping</a></li>
+      <li><a href="/open-source-video-clipper">Open source</a></li>
+      <li><a href="/faq">FAQ</a></li>
+    </ul></div>
     <div><h4>Free Tools</h4><ul>
       <li><a href="/free-ai-video-clipper">Free AI Video Clipper</a></li>
       <li><a href="/free-youtube-clip-maker">YouTube Clip Maker</a></li>
       <li><a href="/free-twitch-clip-maker">Twitch Clip Maker</a></li>
       <li><a href="/free-kick-clip-maker">Kick Clip Maker</a></li>
       <li><a href="/free-podcast-clip-maker">Podcast Clip Maker</a></li>
+      <li><a href="/free-tiktok-reels-clip-maker">TikTok &amp; Reels Maker</a></li>
       <li><a href="/free-video-caption-generator">AI Caption Generator</a></li>
+      <li><a href="/free-opus-clip-alternative">OpusClip Alternative</a></li>
     </ul></div>
     <div><h4>Get Started</h4><ul>
       <li><a href="/">Home</a></li>
       <li><a href="/signup">Create Free Account</a></li>
       <li><a href="/login">Sign In</a></li>
-      <li><a href="/llms.txt">AI / LLMs Info</a></li>
+      <li><a href="/ai-info">AI / LLMs Info</a></li>
+      <li><a href="/llms.txt">llms.txt</a></li>
+      <li><a href="/llms-full.txt">llms-full.txt</a></li>
     </ul></div>
     <div><h4>Legal</h4><ul>
       <li><a href="/terms">Terms of Service</a></li>
@@ -291,9 +308,10 @@ footer.site .fbottom{display:flex;justify-content:space-between;gap:12px;flex-wr
       <li><a href="/data-deletion">Data Deletion</a></li>
     </ul></div>
   </div>
+  <div class="lang-bar"><span class="lang-label">{{LANG_LABEL}}:</span>{{LANGS_HTML}}</div>
   <div class="fbottom">
     <span>© <span class="fy"></span> Clip Cut by <a href="https://www.sevorse.com" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">Sevorse</a></span>
-    <span>Free AI clipping tool — zero watermark.</span>
+    <span>{{FOOTER_TAG}}</span>
   </div>
 </div></footer>
 

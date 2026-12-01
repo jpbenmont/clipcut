@@ -167,6 +167,7 @@ def user_dir(uid: str) -> Path:
 HOST = env("PEAKCUT_HOST", "127.0.0.1")
 PORT = int(env("PEAKCUT_PORT") or "8765")
 PUBLIC_URL = (env("PEAKCUT_PUBLIC_URL") or f"http://127.0.0.1:{PORT}").rstrip("/")   # e.g. https://peakcut.com
+GOOGLE_SITE_VERIFICATION = env("PEAKCUT_GOOGLE_SITE_VERIFICATION", "").strip()
 HTTPS = PUBLIC_URL.startswith("https://")
 SECURE_COOKIES = HTTPS or env("PEAKCUT_SECURE_COOKIES", "0") == "1"
 # When hosting publicly from a personal laptop/PC, PEAKCUT_LOCK_HOST=1 disables every route that can touch the
