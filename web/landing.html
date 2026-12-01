@@ -422,37 +422,38 @@ header.nav .btn.cta:hover{background:#FFFFFF;color:#0D1117;border-color:#FFFFFF}
 .notes svg{color:#FFFFFF}
 
 /* Floating Tilted Real Smartphone Preview Cards */
-.reel{gap:22px;margin:40px auto 0;padding:0 24px 52px}
+.reel{gap:24px;margin:40px auto 0;padding:0 24px 52px}
 .phone{
   position:relative;
+  display:block;
   width:100%;
-  aspect-ratio:9/17.4;
-  padding:6px;
+  aspect-ratio:9/18.8;
+  padding:7px;
   border:0!important;
-  border-radius:30px!important;
+  border-radius:32px!important;
   overflow:visible!important;
-  background:linear-gradient(145deg,#3A4252 0%,#12161F 28%,#0B0E14 72%,#2B3340 100%);
+  background:linear-gradient(145deg,#434C5E 0%,#151A24 24%,#0A0D12 76%,#2D3545 100%);
   box-shadow:
-    inset 0 0 0 1px rgba(255,255,255,.26),
-    inset 0 0 0 2.5px rgba(0,0,0,.78),
+    inset 0 0 0 1px rgba(255,255,255,.28),
+    inset 0 0 0 2.5px rgba(0,0,0,.82),
     0 24px 52px rgba(7,34,74,.34),
     0 6px 16px rgba(7,34,74,.18);
   transition:transform .35s cubic-bezier(.2,.7,.2,1);
 }
 .phone::before{
-  content:"";position:absolute;left:-2.5px;top:21%;width:2.5px;height:14px;border-radius:2px 0 0 2px;
-  background:linear-gradient(180deg,#525B6E,#232934);
-  box-shadow:0 22px 0 #384050,0 46px 0 #384050;
+  content:"";position:absolute;left:-2.5px;top:19%;width:2.5px;height:14px;border-radius:2px 0 0 2px;
+  background:linear-gradient(180deg,#5A6478,#232934);
+  box-shadow:0 24px 0 #3E4759,0 50px 0 #3E4759;
   pointer-events:none;
 }
 .phone::after{
-  content:"";position:absolute;right:-2.5px;top:28%;width:2.5px;height:32px;border-radius:0 2px 2px 0;
-  background:linear-gradient(180deg,#525B6E,#232934);
+  content:"";position:absolute;right:-2.5px;top:27%;width:2.5px;height:36px;border-radius:0 2px 2px 0;
+  background:linear-gradient(180deg,#5A6478,#232934);
   pointer-events:none;
 }
 .phone-scr{
-  position:relative;width:100%;height:100%;border-radius:24px;overflow:hidden;background:#070A0F;
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);
+  position:relative;display:block;padding:0;width:100%;height:100%;border-radius:25px;overflow:hidden;background:#070A0F;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);
 }
 .phone-scr video,.phone-scr img{width:100%;height:100%;object-fit:cover;display:block}
 .phone-scr::after{
@@ -460,8 +461,8 @@ header.nav .btn.cta:hover{background:#FFFFFF;color:#0D1117;border-color:#FFFFFF}
   background:linear-gradient(125deg,rgba(255,255,255,.15) 0%,rgba(255,255,255,.04) 22%,transparent 44%);
 }
 .phone-island{
-  position:absolute;top:6px;left:50%;transform:translateX(-50%);
-  width:31%;min-width:44px;height:11px;border-radius:99px;
+  position:absolute;top:7px;left:50%;transform:translateX(-50%);
+  width:30%;min-width:42px;height:11px;border-radius:99px;
   background:#05070A;z-index:3;pointer-events:none;
   box-shadow:0 1px 3px rgba(0,0,0,.45),inset 0 0 0 .6px rgba(255,255,255,.12);
 }
@@ -473,21 +474,29 @@ header.nav .btn.cta:hover{background:#FFFFFF;color:#0D1117;border-color:#FFFFFF}
 .phone-bar{
   position:absolute;bottom:6px;left:50%;transform:translateX(-50%);
   width:36%;height:3px;border-radius:99px;
-  background:rgba(255,255,255,.82);z-index:3;pointer-events:none;
+  background:rgba(255,255,255,.84);z-index:3;pointer-events:none;
   box-shadow:0 1px 2px rgba(0,0,0,.35);
 }
-.mock.result .phone{width:150px;padding:5px;border-radius:24px!important}
-.mock.result .phone .phone-scr{border-radius:19px}
+.mock.result .phone{width:146px;aspect-ratio:9/18.8;padding:6px;border-radius:28px!important}
+.mock.result .phone .phone-scr{border-radius:22px}
 .mock.result .phone-scr video,.caps .phone.mini .phone-scr img{width:100%;height:100%;border-radius:0;object-fit:cover;display:block}
-.mock.result .phone .phone-island{height:9px;top:5px;min-width:36px}
+.mock.result .phone .phone-island{height:9px;top:6px;min-width:36px}
 .mock.result .phone .phone-bar{height:2.5px;bottom:5px}
-.caps .phone.mini{flex:1;min-width:0;padding:4px;border-radius:19px!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),inset 0 0 0 2px rgba(0,0,0,.78),0 10px 24px rgba(7,34,74,.20)}
+.caps{justify-content:center;gap:14px}
+.caps .phone.mini{
+  flex:0 1 132px;display:block;width:100%;min-width:0;aspect-ratio:9/18.8!important;
+  padding:5px!important;border-radius:24px!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.24),inset 0 0 0 2px rgba(0,0,0,.8),0 12px 26px rgba(7,34,74,.22);
+}
 .caps .phone.mini::before,.caps .phone.mini::after{display:none}
-.caps .phone.mini .phone-scr{border-radius:15px}
-.caps .phone.mini .phone-island{height:7px;top:4px;min-width:26px}
-.caps .phone.mini .phone-island::after{width:3px;height:3px;right:3px}
-.caps .phone.mini .phone-bar{height:2px;bottom:4px}
-@media (max-width:560px){.mock.result .phone{width:110px;padding:4px;border-radius:20px!important}.mock.result .phone .phone-scr{border-radius:16px}}
+.caps .phone.mini .phone-scr{
+  display:block!important;padding:0!important;aspect-ratio:auto!important;
+  width:100%;height:100%;border-radius:19px!important;
+}
+.caps .phone.mini .phone-island{height:8px;top:5px;min-width:30px}
+.caps .phone.mini .phone-island::after{width:3.5px;height:3.5px;right:3.5px}
+.caps .phone.mini .phone-bar{height:2.5px;bottom:4px}
+@media (max-width:560px){.mock.result .phone{width:110px;padding:4px;border-radius:22px!important}.mock.result .phone .phone-scr{border-radius:18px}.caps{gap:8px}.caps .phone.mini{flex:1;padding:4px!important;border-radius:19px!important}.caps .phone.mini .phone-scr{border-radius:15px!important}}
 .reel figure:first-child .phone{transform:rotate(-4deg)}
 .reel figure:last-child .phone{transform:rotate(4deg)}
 .reel figure:hover .phone{transform:rotate(0deg) translateY(-6px)}
