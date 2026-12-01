@@ -421,14 +421,73 @@ header.nav .btn.cta:hover{background:#FFFFFF;color:#0D1117;border-color:#FFFFFF}
 .notes{color:rgba(255,255,255,.92);font-weight:500;text-shadow:0 1px 10px rgba(7,52,108,.22)}
 .notes svg{color:#FFFFFF}
 
-/* Floating Tilted Preview Cards */
+/* Floating Tilted Real Smartphone Preview Cards */
 .reel{gap:22px;margin:40px auto 0;padding:0 24px 52px}
 .phone{
-  border-radius:20px;
-  border:6px solid #0D1117;
-  box-shadow:0 22px 48px rgba(9,40,84,.26);
+  position:relative;
+  width:100%;
+  aspect-ratio:9/17.4;
+  padding:6px;
+  border:0!important;
+  border-radius:30px!important;
+  overflow:visible!important;
+  background:linear-gradient(145deg,#3A4252 0%,#12161F 28%,#0B0E14 72%,#2B3340 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,.26),
+    inset 0 0 0 2.5px rgba(0,0,0,.78),
+    0 24px 52px rgba(7,34,74,.34),
+    0 6px 16px rgba(7,34,74,.18);
   transition:transform .35s cubic-bezier(.2,.7,.2,1);
 }
+.phone::before{
+  content:"";position:absolute;left:-2.5px;top:21%;width:2.5px;height:14px;border-radius:2px 0 0 2px;
+  background:linear-gradient(180deg,#525B6E,#232934);
+  box-shadow:0 22px 0 #384050,0 46px 0 #384050;
+  pointer-events:none;
+}
+.phone::after{
+  content:"";position:absolute;right:-2.5px;top:28%;width:2.5px;height:32px;border-radius:0 2px 2px 0;
+  background:linear-gradient(180deg,#525B6E,#232934);
+  pointer-events:none;
+}
+.phone-scr{
+  position:relative;width:100%;height:100%;border-radius:24px;overflow:hidden;background:#070A0F;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);
+}
+.phone-scr video,.phone-scr img{width:100%;height:100%;object-fit:cover;display:block}
+.phone-scr::after{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
+  background:linear-gradient(125deg,rgba(255,255,255,.15) 0%,rgba(255,255,255,.04) 22%,transparent 44%);
+}
+.phone-island{
+  position:absolute;top:6px;left:50%;transform:translateX(-50%);
+  width:31%;min-width:44px;height:11px;border-radius:99px;
+  background:#05070A;z-index:3;pointer-events:none;
+  box-shadow:0 1px 3px rgba(0,0,0,.45),inset 0 0 0 .6px rgba(255,255,255,.12);
+}
+.phone-island::after{
+  content:"";position:absolute;right:4.5px;top:50%;transform:translateY(-50%);
+  width:5px;height:5px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#3B82F6 0%,#0F172A 65%,#020408 100%);
+}
+.phone-bar{
+  position:absolute;bottom:6px;left:50%;transform:translateX(-50%);
+  width:36%;height:3px;border-radius:99px;
+  background:rgba(255,255,255,.82);z-index:3;pointer-events:none;
+  box-shadow:0 1px 2px rgba(0,0,0,.35);
+}
+.mock.result .phone{width:150px;padding:5px;border-radius:24px!important}
+.mock.result .phone .phone-scr{border-radius:19px}
+.mock.result .phone-scr video,.caps .phone.mini .phone-scr img{width:100%;height:100%;border-radius:0;object-fit:cover;display:block}
+.mock.result .phone .phone-island{height:9px;top:5px;min-width:36px}
+.mock.result .phone .phone-bar{height:2.5px;bottom:5px}
+.caps .phone.mini{flex:1;min-width:0;padding:4px;border-radius:19px!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),inset 0 0 0 2px rgba(0,0,0,.78),0 10px 24px rgba(7,34,74,.20)}
+.caps .phone.mini::before,.caps .phone.mini::after{display:none}
+.caps .phone.mini .phone-scr{border-radius:15px}
+.caps .phone.mini .phone-island{height:7px;top:4px;min-width:26px}
+.caps .phone.mini .phone-island::after{width:3px;height:3px;right:3px}
+.caps .phone.mini .phone-bar{height:2px;bottom:4px}
+@media (max-width:560px){.mock.result .phone{width:110px;padding:4px;border-radius:20px!important}.mock.result .phone .phone-scr{border-radius:16px}}
 .reel figure:first-child .phone{transform:rotate(-4deg)}
 .reel figure:last-child .phone{transform:rotate(4deg)}
 .reel figure:hover .phone{transform:rotate(0deg) translateY(-6px)}
@@ -492,9 +551,9 @@ main{scrollbar-gutter:auto!important}
     <div class="notes reveal" style="--d:.28s"><span><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg><span>Free and open source</span></span><span><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>Uses your own AI key</span><span><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>Runs on your own server</span></div>
   </div></div>
   <div class="reel">
-    <figure class="reveal" style="--d:.1s"><div class="phone"><video src="/brand/demo-bounce.mp4" poster="/brand/demo-bounce.jpg" autoplay muted loop playsinline preload="metadata"></video></div><figcaption><b>Bounce</b><br>caption style</figcaption></figure>
-    <figure class="mid reveal" style="--d:.18s"><div class="phone"><video src="/brand/demo-hype.mp4" poster="/brand/demo-hype.jpg" autoplay muted loop playsinline preload="metadata"></video></div><figcaption><b>Hype</b><br>caption style</figcaption></figure>
-    <figure class="reveal" style="--d:.26s"><div class="phone"><video src="/brand/demo-clean.mp4" poster="/brand/demo-clean.jpg" autoplay muted loop playsinline preload="metadata"></video></div><figcaption><b>Clean</b><br>caption style</figcaption></figure>
+    <figure class="reveal" style="--d:.1s"><div class="phone"><div class="phone-scr"><span class="phone-island" aria-hidden="true"></span><video src="/brand/demo-bounce.mp4" poster="/brand/demo-bounce.jpg" autoplay muted loop playsinline preload="metadata"></video><span class="phone-bar" aria-hidden="true"></span></div></div><figcaption><b>Bounce</b><br>caption style</figcaption></figure>
+    <figure class="mid reveal" style="--d:.18s"><div class="phone"><div class="phone-scr"><span class="phone-island" aria-hidden="true"></span><video src="/brand/demo-hype.mp4" poster="/brand/demo-hype.jpg" autoplay muted loop playsinline preload="metadata"></video><span class="phone-bar" aria-hidden="true"></span></div></div><figcaption><b>Hype</b><br>caption style</figcaption></figure>
+    <figure class="reveal" style="--d:.26s"><div class="phone"><div class="phone-scr"><span class="phone-island" aria-hidden="true"></span><video src="/brand/demo-clean.mp4" poster="/brand/demo-clean.jpg" autoplay muted loop playsinline preload="metadata"></video><span class="phone-bar" aria-hidden="true"></span></div></div><figcaption><b>Clean</b><br>caption style</figcaption></figure>
   </div>
   <p class="reel-note">The three caption styles, rendered by Clip Cut itself.</p>
 </div>
@@ -533,7 +592,7 @@ main{scrollbar-gutter:auto!important}
         <div class="meterbar"><i></i></div></div></div>
     <div class="step reveal"><span class="no">03</span>
       <div class="txt"><h3>Download, post, or keep editing</h3><p>Every clip arrives captioned, scored, and with a hook, title, description and hashtags written for it. Trim it, change the style, download it, or queue it to post. Each video keeps its own set of clips to come back to.</p></div>
-      <div class="mock result"><video src="/brand/demo-bounce.mp4" poster="/brand/demo-bounce.jpg" muted loop playsinline preload="none" class="lazyplay" aria-label="A clip made by Clip Cut"></video>
+      <div class="mock result"><div class="phone"><div class="phone-scr"><span class="phone-island" aria-hidden="true"></span><video src="/brand/demo-bounce.mp4" poster="/brand/demo-bounce.jpg" muted loop playsinline preload="none" class="lazyplay" aria-label="A clip made by Clip Cut"></video><span class="phone-bar" aria-hidden="true"></span></div></div>
         <div class="acts"><span><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></svg>Download</span><span><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z"/></svg>Copy post text</span><span class="pri"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M227.32,28.68a16,16,0,0,0-15.66-4.08l-.15,0L19.57,82.84a16,16,0,0,0-2.49,29.8L102,154l41.3,84.87A15.86,15.86,0,0,0,157.74,248q.69,0,1.38-.06a15.88,15.88,0,0,0,14-11.51l58.2-191.94c0-.05,0-.1,0-.15A16,16,0,0,0,227.32,28.68ZM157.83,231.85l-.05.14,0-.07-40.06-82.3,48-48a8,8,0,0,0-11.31-11.31l-48,48L24.08,98.25l-.07,0,.14,0L216,40Z"/></svg>Post</span></div></div></div>
   </div>
 </div></section>
@@ -545,7 +604,7 @@ main{scrollbar-gutter:auto!important}
     <div class="cell reveal"><div><h3>Scored by two separate judges</h3><p>One AI reads only what was said. Another sees only how loud the streamer got and how busy chat was. During a live stream, a clip is made when both agree, so you get moments, not filler.</p></div>
       <div class="art"><div class="flow"><span><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM40,88h80v80H40Zm96-16V56h32V72Zm-16,0H88V56h32Zm0,112v16H88V184Zm16,0h32v16H136Zm0-16V88h80v80Zm80-96H184V56h32ZM72,56V72H40V56ZM40,184H72v16H40Zm176,16H184V184h32v16Z"/></svg>Words judge<small>reads what was said</small></span><b>+</b><span><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M224,200h-8V40a8,8,0,0,0-8-8H152a8,8,0,0,0-8,8V80H96a8,8,0,0,0-8,8v40H48a8,8,0,0,0-8,8v64H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16ZM160,48h40V200H160ZM104,96h40V200H104ZM56,144H88v56H56Z"/></svg>Reaction judge<small>loudness and chat</small></span><b><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></b><span class="hot"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M157.73,113.13A8,8,0,0,1,159.82,102L227.48,55.7a8,8,0,0,1,9,13.21l-67.67,46.3a7.92,7.92,0,0,1-4.51,1.4A8,8,0,0,1,157.73,113.13Zm80.87,85.09a8,8,0,0,1-11.12,2.08L136,137.7,93.49,166.78a36,36,0,1,1-9-13.19L121.83,128,84.44,102.41a35.86,35.86,0,1,1,9-13.19l143,97.87A8,8,0,0,1,238.6,198.22ZM80,180a20,20,0,1,0-5.86,14.14A19.85,19.85,0,0,0,80,180ZM74.14,90.13a20,20,0,1,0-28.28,0A19.85,19.85,0,0,0,74.14,90.13Z"/></svg>Clip<small>when both agree</small></span></div></div></div>
     <div class="cell reveal" style="--d:.08s"><div><h3>Captions, styled once</h3><p>Word-by-word captions are burned into every clip, with the key words highlighted and a hook line on top. Pick one of three styles per creator and every clip follows it.</p></div>
-      <div class="art"><div class="caps"><img src="/brand/demo-bounce.jpg" alt="A clip with captions made by Clip Cut" loading="lazy"><img src="/brand/demo-hype.jpg" alt="A clip with captions made by Clip Cut" loading="lazy"><img src="/brand/demo-clean.jpg" alt="A clip with captions made by Clip Cut" loading="lazy"></div></div></div>
+      <div class="art"><div class="caps"><div class="phone mini"><div class="phone-scr"><span class="phone-island" aria-hidden="true"></span><img src="/brand/demo-bounce.jpg" alt="Bounce caption clip made by Clip Cut" loading="lazy"><span class="phone-bar" aria-hidden="true"></span></div></div><div class="phone mini"><div class="phone-scr"><span class="phone-island" aria-hidden="true"></span><img src="/brand/demo-hype.jpg" alt="Hype caption clip made by Clip Cut" loading="lazy"><span class="phone-bar" aria-hidden="true"></span></div></div><div class="phone mini"><div class="phone-scr"><span class="phone-island" aria-hidden="true"></span><img src="/brand/demo-clean.jpg" alt="Clean caption clip made by Clip Cut" loading="lazy"><span class="phone-bar" aria-hidden="true"></span></div></div></div></div></div>
     <div class="cell reveal" id="live"><div><h3>Clips while they are still live</h3><p>Add a streamer's channel and Clip Cut can start recording by itself when they go live. It keeps the last stretch of stream, checks it as often as every minute, and has clips ready before the stream ends.</p></div>
       <div class="art"><div class="liverow"><span class="livepill"><i></i>Live</span>Records the stream and checks it as often as every minute</div><div class="eq"><i style="--i:0;--h:30%"></i><i style="--i:1;--h:67%"></i><i style="--i:2;--h:34%"></i><i style="--i:3;--h:71%"></i><i style="--i:4;--h:38%"></i><i style="--i:5;--h:75%"></i><i style="--i:6;--h:42%"></i><i style="--i:7;--h:79%"></i><i style="--i:8;--h:46%"></i><i style="--i:9;--h:83%"></i><i style="--i:10;--h:50%"></i><i style="--i:11;--h:87%"></i><i style="--i:12;--h:54%"></i><i style="--i:13;--h:91%"></i><i style="--i:14;--h:58%"></i><i style="--i:15;--h:95%"></i><i style="--i:16;--h:62%"></i><i style="--i:17;--h:99%"></i><i style="--i:18;--h:66%"></i><i style="--i:19;--h:33%"></i><i style="--i:20;--h:70%"></i><i style="--i:21;--h:37%"></i><i style="--i:22;--h:74%"></i><i style="--i:23;--h:41%"></i><i style="--i:24;--h:78%"></i><i style="--i:25;--h:45%"></i><i style="--i:26;--h:82%"></i><i style="--i:27;--h:49%"></i></div></div></div>
     <div class="cell reveal" style="--d:.08s"><div><h3>Every AI call accounted for</h3><p>Each time the AI works it is listed under one of these, with the creator, the video and the tokens used, so you always know what your key is doing.</p></div>
