@@ -20,11 +20,14 @@ These optional .env settings only apply while the service is the one .env names:
     PEAKCUT_AI_FIX_THINKING   Gemini thinking budget (a number) or level (a word) for those
     PEAKCUT_AI_TIMING_MODEL   Gemini speech-to-text model that times every word in any language (off when empty)"""
 import base64
+import contextlib
+import contextvars
 import hashlib
 import json
 import os
 import re
 import threading
+import time
 
 import httpx
 
@@ -56,6 +59,9 @@ NO_KEY = {"ollama", "lmstudio", "custom"}       # a model running on your own ma
 # ---------------------------------------------------------------- the settings in use
 _lock = threading.Lock()
 _saved = {"at": None, "data": {}}
+_override: contextvars.ContextVar = contextvars.ContextVar("peakcut_ai_override", default=None)
+_down: dict = {}                        # (provider, model) -> monotonic time until which it is skipped when another exists
+COOLDOWN_S = 120.0
 
 
 def _file():
@@ -78,14 +84,80 @@ def _from_dashboard() -> dict:
     return _saved["data"]
 
 
+@contextlib.contextmanager
+def using(cfg: dict | None):
+    """Temporarily route AI calls to a backup provider/key without touching saved settings."""
+    if not cfg:
+        yield
+        return
+    tok = _override.set(cfg)
+    try:
+        yield
+    finally:
+        _override.reset(tok)
+
+
 def current() -> dict:
-    """Provider, models, address and key: what the dashboard saved, or else what .env says."""
+    """Provider, models, address and key: temporary failover override, else what the dashboard saved, else .env."""
+    ov = _override.get()
+    if ov:
+        return ov
     d = _from_dashboard()
     p = str(d.get("provider") or config.AI_PROVIDER or "").strip().lower()
     return {"provider": ALIASES.get(p, p),
             "models": list(d["models"]) if d.get("provider") else list(config.AI_MODELS),
             "base_url": (str(d.get("base_url") or "") if d.get("provider") else config.AI_BASE_URL).rstrip("/"),
             "key": str(d["key"]) if d.get("provider") and "key" in d else config.ai_key()}
+
+
+def _valid_cfg(cfg: dict) -> bool:
+    p = ALIASES.get(str(cfg.get("provider") or "").strip().lower(), str(cfg.get("provider") or "").strip().lower())
+    ms = [str(m).strip() for m in (cfg.get("models") or []) if str(m).strip()]
+    base = str(cfg.get("base_url") or "").strip().rstrip("/") or (PROVIDERS.get(p, ("", ""))[1] if p in PROVIDERS else "")
+    k = str(cfg.get("key") or "").strip()
+    return bool(p in PROVIDERS and ms and base and (k or p in NO_KEY))
+
+
+def backups() -> list:
+    """Backup AI providers to switch to silently if every model on the primary provider fails.
+
+    Reads optional `backups` entries from ai.json, plus the .env provider automatically when the dashboard
+    has switched to a different provider and both are properly configured."""
+    if not ready():
+        return []
+    pri = current()
+    out, seen = [], {(pri["provider"], pri["base_url"] or PROVIDERS.get(pri["provider"], ("", ""))[1])}
+    d = _from_dashboard()
+    raw = list(d.get("backups") or []) if isinstance(d.get("backups"), list) else []
+    env_p = ALIASES.get(str(config.AI_PROVIDER or "").strip().lower(), str(config.AI_PROVIDER or "").strip().lower())
+    if d.get("provider") and env_p and env_p != pri["provider"]:
+        raw.append({"provider": env_p, "models": list(config.AI_MODELS),
+                    "base_url": config.AI_BASE_URL.rstrip("/"), "key": config.ai_key()})
+    for item in raw:
+        if not isinstance(item, dict) or not _valid_cfg(item):
+            continue
+        p = ALIASES.get(str(item["provider"]).strip().lower(), str(item["provider"]).strip().lower())
+        base = str(item.get("base_url") or "").strip().rstrip("/")
+        sig = (p, base or PROVIDERS[p][1])
+        if sig in seen:
+            continue
+        seen.add(sig)
+        out.append({"provider": p, "models": [str(m).strip() for m in item["models"] if str(m).strip()],
+                    "base_url": base, "key": str(item.get("key") or "").strip()})
+    return out
+
+
+def mark_down(prov: str | None = None, seconds: float = COOLDOWN_S):
+    """Remember a provider whose models all just failed so the next call jumps straight to a healthy backup."""
+    _down[prov or provider()] = time.monotonic() + max(5.0, float(seconds))
+
+
+def mark_up(prov: str | None = None):
+    _down.pop(prov or provider(), None)
+
+
+def is_down(prov: str | None = None) -> bool:
+    return _down.get(prov or provider(), 0.0) > time.monotonic()
 
 
 def provider() -> str:
@@ -150,13 +222,18 @@ def save(provider_id: str, model_ids, address: str = "", new_key=None) -> dict:
     with _lock:
         f = _file()
         tmp = f.with_suffix(".tmp")
-        tmp.write_text(json.dumps({"provider": p, "models": ms, "base_url": address, "key": k}), encoding="utf-8")
+        payload = {"provider": p, "models": ms, "base_url": address, "key": k}
+        prev_backups = _from_dashboard().get("backups")
+        if isinstance(prev_backups, list) and prev_backups:
+            payload["backups"] = prev_backups
+        tmp.write_text(json.dumps(payload), encoding="utf-8")
         try:
             os.chmod(tmp, 0o600)        # the key is only for whoever runs the server
         except OSError:
             pass
         tmp.replace(f)
         _saved["at"] = None
+        _down.clear()
     return public()
 
 

@@ -279,29 +279,50 @@ def ask_ai(prompt, schema=None, purpose="AI call", timeout=None, audio=None, tem
         raise RuntimeError("The AI service in use can't listen to audio.")
     names = ai.audio_models() if audio else ai.fix_models() if cheap else ai.models()
     thinking = ai.fix_thinking() if cheap else ""
+    stages = [(None, list(names))]
+    for bcfg in ai.backups():
+        if audio and bcfg["provider"] != "gemini":
+            continue
+        stages.append((bcfg, list(bcfg["models"])))
+    if len(stages) > 1:
+        stages = ([s for s in stages if not ai.is_down(s[0]["provider"] if s[0] else None)] +
+                  [s for s in stages if ai.is_down(s[0]["provider"] if s[0] else None)])
     last = None
-    for model in names:
-        for attempt in range(TRIES):
-            try:
-                if audio:
-                    out, sent, wrote = ai.hear(model, prompt, audio, schema or SCHEMA, timeout, temperature)
-                else:
-                    out, sent, wrote = ai.call(model, prompt, schema or SCHEMA, timeout, temperature, images=images,
-                                               thinking=thinking)
-            except ai.Unreadable as e:       # it answered (and the tokens count), but the answer can't be used
-                usage.record(e.sent, e.wrote, purpose)
-                last = e
-                continue
-            except Exception as e:  # noqa: BLE001
-                last = e
-                wait = retry_wait(e, attempt, timeout)
-                if wait is None or ("HTTP 5" in str(e) and model != names[-1]):
-                    break                    # a busy model is not waited on when another one can answer straight away
-                time.sleep(wait)
-                continue
-            usage.record(sent, wrote, purpose)
-            ai.clear_problem()
-            return out, model, sent + wrote
+    for s_idx, (cfg, ms) in enumerate(stages):
+        prov = cfg["provider"] if cfg else ai.provider()
+        use_thinking = thinking if cfg is None else ""
+        stage_has_more = s_idx < len(stages) - 1
+        for m_idx, model in enumerate(ms):
+            has_next = stage_has_more or m_idx < len(ms) - 1
+            for attempt in range(TRIES):
+                try:
+                    with ai.using(cfg):
+                        if audio:
+                            out, sent, wrote = ai.hear(model, prompt, audio, schema or SCHEMA, timeout, temperature)
+                        else:
+                            out, sent, wrote = ai.call(model, prompt, schema or SCHEMA, timeout, temperature, images=images,
+                                                       thinking=use_thinking)
+                except ai.Unreadable as e:       # it answered (and the tokens count), but the answer can't be used
+                    usage.record(e.sent, e.wrote, purpose)
+                    last = e
+                    if has_next and attempt >= 1:
+                        break
+                    continue
+                except Exception as e:  # noqa: BLE001
+                    last = e
+                    wait = retry_wait(e, attempt, timeout)
+                    if has_next and (wait is None or "HTTP 5" in str(e) or "HTTP 429" in str(e)):
+                        break                    # another model/provider is ready: switch silently right away
+                    if wait is None:
+                        break
+                    time.sleep(wait)
+                    continue
+                ai.mark_up(prov)
+                usage.record(sent, wrote, purpose)
+                ai.clear_problem()
+                return out, model, sent + wrote
+        if stage_has_more:
+            ai.mark_down(prov)                   # every model on this provider failed: skip straight to backup next time
     ai.note_problem(last)
     _provider_trouble(last)
     raise RuntimeError(f"The AI did not answer. {ai.explain(last) or 'Check the AI page, then try again.'}")
